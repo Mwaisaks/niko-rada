@@ -116,7 +116,7 @@ Language design (to test on the borrowed phone):
 - [x] "What we built during the window" summary (diff against `c745a39`, honest). (29 Nov: README section.)
 - [x] Statistics verified by the owner (26 Nov). Remaining: fill in each source link in the README Sources table
       (`docs/README_PLAN.md`).
-- [ ] Devpost text: Firebase AI Logic usage, features, value proposition.
+- [x] Devpost text: Firebase AI Logic usage, features, value proposition. (29 Nov: draft in `docs/SUBMISSION_DRAFT.md`.)
 - [ ] Demo video script (≤ 3:00): problem (20s) → airplane mode, on-device answer (45s) → budget phone online, cloud with
       consent (45s) → safety/escalation (30s) → architecture + impact + honest limitation (30s). Filmed on real phones.
 
