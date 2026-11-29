@@ -114,7 +114,7 @@ Language design (to test on the borrowed phone):
 - [x] README: value proposition, architecture diagram, where Firebase AI Logic is called, setup/run steps, license, limitations.
       (29 Nov: rewritten for the hybrid build. Statistics held in an HTML comment until their source links are added.)
 - [x] "What we built during the window" summary (diff against `c745a39`, honest). (29 Nov: README section.)
-- [x] Statistics verified by the owner (26 Nov). Remaining: fill in each source link in the README Sources table
+- [x] Statistics verified by the owner (26 Nov). Source links found and checked 29 Nov; owner re-checks each link. Sources table
       (`docs/README_PLAN.md`).
 - [x] Devpost text: Firebase AI Logic usage, features, value proposition. (29 Nov: draft in `docs/SUBMISSION_DRAFT.md`.)
 - [ ] Demo video script (≤ 3:00): problem (20s) → airplane mode, on-device answer (45s) → budget phone online, cloud with

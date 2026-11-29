@@ -10,10 +10,18 @@ A crisis-safety guide for Kenya that answers on the phone when the network is cu
 Gemini in the cloud through Firebase AI Logic hybrid inference.
 
 ## Devpost: Inspiration
-During protests in Kenya the network has been throttled or cut, and people have been traced and taken.
-[Statistics + source links go here once added; see `docs/README_PLAN.md`.] The moment someone needs clear guidance (tear
-gas, a friend bleeding, an arrest, a phone being searched) is the moment a cloud-only app stops working. And crisis
-questions are among the most private things a person can type.
+On 25 June 2024, during the Finance Bill protests, connectivity in Kenya dropped by nearly 40% across at least 20
+networks ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/), citing IODA and
+Cloudflare). Enforced disappearances rose 450%, from 10 cases in 2023 to 55 in 2024
+([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf)).
+The Kofi Annan Foundation's Electoral Vulnerability Index puts the predicted probability of any electoral violence
+around the August 2027 elections at 84.1%
+([EVI 2026–2027, Kenya](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)).
+The 2007–08 post-election violence killed 1,133 people
+([Waki Commission, via ICTJ](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
+
+The moment someone needs clear guidance (tear gas, a friend bleeding, an arrest, a phone being searched) is the moment
+a cloud-only app stops working. And crisis questions are among the most private things a person can type.
 
 ## Devpost: What it does
 - Ask in English, Kiswahili or Sheng, or tap a panic tile. Niko Rada answers with short numbered steps, each cited to
@@ -85,7 +93,7 @@ Assumes no Nano phone was filmed. If one was, replace 0:20–1:05 with the airpl
 
 | Time | Screen | Voice-over |
 |---|---|---|
-| 0:00–0:20 | Title card, then the app's panic grid | "When Kenyans protest, the network gets cut, and the people who need help most lose it. Niko Rada is a safety guide built to keep working when that happens." [one statistic with source on screen, once linked] |
+| 0:00–0:20 | Title card, then the app's panic grid | "On 25 June 2024, during protests, Kenya's connectivity dropped by nearly 40%. The people who need help most lose it first. Niko Rada is a safety guide built to keep working when that happens." On screen: "Source: Access Now, citing IODA and Cloudflare". |
 | 0:20–0:40 | Architecture slide (README diagram) | "Every answer goes through Firebase AI Logic hybrid inference: Gemini Nano on the phone when it's supported, Gemini in the cloud when it isn't, and only with your consent. The Firebase SDK does the routing." |
 | 0:40–1:05 | Galaxy A16, online, consent off: ask "tear gas, my eyes are burning" | "This phone has no Gemini Nano. Consent is off, so nothing leaves the phone: it shows the verified cards and emergency contacts." Point at the limited-mode banner and its reason. |
 | 1:05–1:35 | Open the consent sheet, read one line, allow. Ask again | "I choose to allow the cloud. Now Gemini answers: short steps, each cited to a verified card. The badge says Cloud, and why: no on-device model on this phone." Tap a citation. |

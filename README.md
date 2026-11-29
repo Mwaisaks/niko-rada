@@ -16,18 +16,19 @@ Built for **#BuildHybridAI 2026** (Android). License: [Apache-2.0](LICENSE).
 
 ## Why
 
-<!--
-Statistics go here once each has a source link (see docs/README_PLAN.md, Sources table). Verified by the owner
-(26 Nov 2026), links still to add:
-- ~40% nationwide connectivity drop, 25 June 2024
-- 450% rise in enforced disappearances, 2023 → 2024
-- Electoral Vulnerability Index: ~84% probability of election-related violence in August 2027
-- 1,133 deaths in the 2007–08 post-election violence
--->
+- **The network goes dark.** During the Finance Bill protests on 25 June 2024, connectivity in Kenya dropped by nearly
+  40% across at least 20 networks, per IODA and Cloudflare measurements
+  ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/)).
+- **People are taken.** Enforced disappearances rose 450%, from 10 cases in 2023 to 55 in 2024
+  ([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf), Table 1).
+- **The next test is scheduled.** The Kofi Annan Foundation's Electoral Vulnerability Index puts the predicted
+  probability of any electoral violence around Kenya's August 2027 elections at 84.1%
+  ([EVI 2026–2027, Kenya](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)).
+- **Information changes the toll.** The 2007–08 post-election violence killed 1,133 people, according to the Waki
+  Commission ([ICTJ summary](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
 
-During Kenyan protests the network has been throttled or cut, and people have been traced and taken. The moments
-when someone most needs clear safety guidance are the moments a cloud-only app stops working. Niko Rada is designed
-to assume the network is down:
+The moments when someone most needs clear safety guidance are the moments a cloud-only app stops working. Niko Rada is
+designed to assume the network is down:
 
 - **On-device first.** Crisis questions are private. By default nothing leaves the phone.
 - **Cloud only with consent.** On phones without Gemini Nano, the user can opt in to cloud Gemini. Consent is off by
