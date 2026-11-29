@@ -111,8 +111,9 @@ Language design (to test on the borrowed phone):
 - [ ] ~~PIN-gate + panic-wipe~~ **Cut** by the owner (27 Nov).
 
 ## Phase 5 — Sat 28 Nov: submission assets
-- [ ] README: value proposition, architecture diagram, where Firebase AI Logic is called, setup/run steps, license, limitations.
-- [ ] "What we built during the window" summary (diff against `c745a39`, honest).
+- [x] README: value proposition, architecture diagram, where Firebase AI Logic is called, setup/run steps, license, limitations.
+      (29 Nov: rewritten for the hybrid build. Statistics held in an HTML comment until their source links are added.)
+- [x] "What we built during the window" summary (diff against `c745a39`, honest). (29 Nov: README section.)
 - [x] Statistics verified by the owner (26 Nov). Remaining: fill in each source link in the README Sources table
       (`docs/README_PLAN.md`).
 - [ ] Devpost text: Firebase AI Logic usage, features, value proposition.

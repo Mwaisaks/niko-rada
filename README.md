@@ -1,108 +1,189 @@
 # Niko Rada
 
-**An offline safety companion for when the network goes dark.**
+**A crisis-safety guide for Kenya that keeps working when the network is cut.**
 
-Built for *Build with Gemma: GDG on Campus UoN* — Track: Civic Engagement & Accessibility.
+Niko Rada is an Android app (Flutter + Kotlin) that answers urgent safety questions (tear gas, an arrest, an abduction,
+someone bleeding, a phone being searched) with short, cited steps drawn only from 41 verified knowledge cards in
+English and Kiswahili. Its AI runs through **Firebase AI Logic hybrid inference**: Gemini Nano on the phone when the
+phone supports it, Gemini in the cloud when it doesn't and the user has agreed to it. With neither available, the
+app still shows the verified cards and emergency contacts.
 
-Niko Rada is an Android app where **Gemma 4 E2B runs entirely on the phone**. Install it once on Wi-Fi; after that it gives grounded, cited, bilingual (English/Kiswahili/Sheng) safety guidance in airplane mode — during a protest, a blackout, or any moment the network is cut. Nothing it processes ever leaves the device.
+"Niko Rada" is Kiswahili-Sheng for "I'm alert / stay alert".
 
-"Niko Rada" is a common Kiswahili-Sheng phrase meaning "stay alert"; used here descriptively.
-
-Full product spec: [`DESIGN.md`](DESIGN.md). Build plan: [`docs/PLAN.md`](docs/PLAN.md) (old sprint plan: [`docs/archive/PLAN-gemma-sprint-2026-07.md`](docs/archive/PLAN-gemma-sprint-2026-07.md)). Submission writeup: [`WRITEUP.md`](WRITEUP.md).
-
----
-
-## Current status (honest, as of submission)
-
-This project has two halves:
-
-| Part | State |
-|---|---|
-| **The brain** — corpus, retrieval, prompts, RAG pipeline, real Gemma 4 E2B generation | ✅ Working, demoed in [`notebook/notebook.ipynb`](notebook/notebook.ipynb) |
-| **The body** — the Flutter/Android app (`lib/`) — UI, engine wiring, panic grid, logger | ✅ Builds clean (`flutter analyze` passes), ⚠️ on-device inference not yet verified on hardware |
-
-The Flutter app is fully written against the real `flutter_gemma` + `flutter_gemma_litertlm` API (see [`lib/services/gemma_service.dart`](lib/services/gemma_service.dart)), but we did not get a completed on-device Gemma generation running end-to-end before the deadline — see [`WRITEUP.md`](WRITEUP.md) for the specifics and what's blocking it. The Kaggle notebook proves the same corpus, retrieval logic, and prompt templates (ported line-for-line from `lib/`) produce real grounded, cited, multilingual answers.
-
-**Why publish the app code anyway:** it's the intended shipping product, it compiles cleanly, and it's the fastest path to a working APK once the remaining device issues are resolved (see roadmap in `WRITEUP.md`).
+Built for **#BuildHybridAI 2026** (Android). License: [Apache-2.0](LICENSE).
 
 ---
+
+## Why
+
+<!--
+Statistics go here once each has a source link (see docs/README_PLAN.md, Sources table). Verified by the owner
+(26 Nov 2026), links still to add:
+- ~40% nationwide connectivity drop, 25 June 2024
+- 450% rise in enforced disappearances, 2023 → 2024
+- Electoral Vulnerability Index: ~84% probability of election-related violence in August 2027
+- 1,133 deaths in the 2007–08 post-election violence
+-->
+
+During Kenyan protests the network has been throttled or cut, and people have been traced and taken. The moments
+when someone most needs clear safety guidance are the moments a cloud-only app stops working. Niko Rada is designed
+to assume the network is down:
+
+- **On-device first.** Crisis questions are private. By default nothing leaves the phone.
+- **Cloud only with consent.** On phones without Gemini Nano, the user can opt in to cloud Gemini. Consent is off by
+  default, explained in plain language, and revocable in Settings.
+- **Grounded, never improvised.** Answers come from vetted cards (ICRC, EFF Surveillance Self-Defense, Kenya Red
+  Cross, KHRC, LSK, IMLU, Amnesty Kenya, KNCHR, Missing Voices), with citations. Phone numbers come only from those
+  cards, never from model output. Sources: [`assets/corpus/SOURCES.md`](assets/corpus/SOURCES.md).
+
+## How Firebase AI Logic hybrid inference is used
+
+```
+Flutter UI (Ask / Actions / Log)
+   │
+   ▼
+Dart agent loop  ── lib/agent/
+   Gate (out-of-corpus refusal, before any model)
+   → Triage   (1 model call: type | severity | active?)
+   → Retrieve (pure Dart, top 2 cards, no model)
+   → Guide    (1 model call: numbered steps citing card ids, strict output checks)
+   → Branch   (1 model call, active incidents only: structured report for the Log tab)
+   │
+   ▼
+InferenceService ── lib/inference/hybrid_inference_service.dart   (applies cloud consent → inference mode)
+   │  MethodChannel "niko_rada/hybrid_inference"
+   ▼
+HybridInferencePlugin.kt  (the only code that calls a model)
+   Firebase.ai(GenerativeBackend.googleAI()).generativeModel(…, onDeviceConfig = OnDeviceConfig(mode))
+   │
+   ├── Gemini Nano on-device   (firebase-ai-ondevice → ML Kit Prompt API)
+   └── Gemini in the cloud     (gemini-3.5-flash-lite)
+```
+
+The routing between Nano and the cloud is done by the Firebase SDK (`InferenceMode`), not by hand-written fallback code.
+The app only decides which mode it is allowed to ask for:
+
+| Situation | Mode sent to Firebase | What the user sees |
+|---|---|---|
+| English, cloud consent given | `PREFER_ON_DEVICE` | Nano if available, otherwise cloud; badge says which, and why on fallback |
+| English, no cloud consent | `ONLY_ON_DEVICE` | Nano, or limited mode if the phone has no Nano |
+| Kiswahili / Sheng, consent given, online | `ONLY_IN_CLOUD` | Cloud answer (Nano is validated for English only) |
+| Kiswahili / Sheng, no consent or offline | no call | Limited mode with the verified Kiswahili card text |
+| Offline, no Nano | no call | **Limited mode**: verified cards + emergency contacts, no AI |
+| Cloud error, quota, invalid reply | — | Limited mode, reason shown |
+
+Before each answer the app runs a pre-flight availability check (`checkStatus()`, connectivity, consent), so a phone
+with no usable route goes straight to limited mode without a failed call.
+
+Every model step is a **single-turn** call with a compact prompt (Nano limits: ~4,000-token requests, ≤256-token
+replies, foreground only). There are no reused chat sessions.
+
+Where to look:
+- [`android/app/src/main/kotlin/com/nikorada/niko_rada/HybridInferencePlugin.kt`](android/app/src/main/kotlin/com/nikorada/niko_rada/HybridInferencePlugin.kt):
+  Firebase AI Logic + App Check setup, `status` / `download` / `generate`, the route (`ON_DEVICE` / `IN_CLOUD`) and the
+  fallback reason returned with every reply.
+- [`lib/inference/hybrid_inference_service.dart`](lib/inference/hybrid_inference_service.dart): consent → mode, error mapping.
+- [`lib/agent/answer_flow.dart`](lib/agent/answer_flow.dart): pre-flight route check, Guide, limited mode.
+- [`lib/agent/triage.dart`](lib/agent/triage.dart), [`guide.dart`](lib/agent/guide.dart), [`branch.dart`](lib/agent/branch.dart): prompts and strict parsers.
+- [`lib/ui/route_status.dart`](lib/ui/route_status.dart): the route strip and per-answer badge.
+
+## Language design
+
+Google validates on-device Gemini Nano for English and Korean only. So Nano does short, English-friendly work (triage,
+picking steps from a card, structuring a report), and Kiswahili users see the **verified Kiswahili card text** rather
+than Kiswahili generated on the phone; free-form Kiswahili/Sheng answers go to the cloud, with consent. We saw why this matters during testing: asked an ungrounded question in Sheng,
+the cloud model replied in Kiswahili and called tear gas "machozi ya pilipili" ("pepper tears"), which is wrong.
+
+## Safety design
+
+- **Gate before the model.** Questions that don't match the corpus are refused before any model sees them, and the
+  emergency contacts card is shown instead.
+- **Output checks on every Guide reply:** each step must cite a retrieved card and share content with it; links, e-mail
+  addresses, handles, echoed prompt text or injected instructions are rejected; at most 5 steps; uncited prose dropped.
+- **Numbers only from the corpus.** Tap-to-call buttons are parsed verbatim from the cited card; the app opens the
+  dialer, it never places calls itself.
+- **Branch reports** (Log tab) reject any phone number or link that isn't in the user's own account of events, and are
+  stored on the phone only.
+- **Tests:** 287 passing (`flutter test`), including routing (supported / unsupported / offline / cloud error / consent
+  denied), the retrieval gate (in-corpus and off-topic in EN/SW/Sheng) and a 37-case prompt-injection suite.
+  Coverage map: [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
+
+## Install
+
+**APK:** see [Releases](https://github.com/Mwaisaks/niko-rada/releases). Android 8.0+ (minSdk 26). On-device inference needs a
+phone on the [ML Kit GenAI supported-device list](https://developers.google.com/ml-kit/genai); other phones use the cloud
+route after consent, or limited mode.
+
+## Build from source
+
+The repo contains **no Firebase config or secrets**. You need your own Firebase project.
+
+1. Install Flutter (stable) and the Android SDK (platform 36).
+2. Create a Firebase project → **AI Logic** → get started with the **Gemini Developer API**.
+3. Add an Android app with package name `com.nikorada.niko_rada` and put its `google-services.json` in `android/app/`
+   (gitignored; [`google-services.json.example`](android/app/google-services.json.example) shows the shape).
+4. **App Check** (required by Firebase AI Logic): register the app, then App Check → Apps → ⋮ → **Manage debug tokens**
+   → create a token.
+5. Put the token in `android/local.properties` (gitignored) as `nikoRada.appCheckDebugToken=<token>`, or export
+   `NIKO_RADA_APP_CHECK_DEBUG_TOKEN`.
+6. Build and install:
+   ```bash
+   flutter pub get
+   flutter build apk --debug
+   adb install -r build/app/outputs/flutter-apk/app-debug.apk
+   ```
+   A release-mode build that still accepts the App Check debug token (what we ship to judges):
+   `NIKO_RADA_JUDGE_BUILD=true flutter build apk --release`.
+
+Without steps 2–5 the app still runs, reports "AI not set up", and works in limited mode.
+
+## Built during the hackathon window
+
+The pre-window app (commit [`c745a39`](https://github.com/Mwaisaks/niko-rada/tree/c745a39)) ran Gemma 4 E2B through
+`flutter_gemma`, had Retrieve + Guide only, and on-device generation had never been verified on a phone. During the
+window (23–29 Nov 2026, 53 commits, `git diff --stat c745a39..HEAD`):
+
+- **Replaced the AI layer** with Firebase AI Logic hybrid inference: Kotlin plugin over `firebase-ai` +
+  `firebase-ai-ondevice`, MethodChannel, Dart `InferenceService`. Removed `flutter_gemma` and all Gemma code. The app no longer
+  downloads a ~2.6 GB model; the on-device model is managed by the system (AICore), and the release APK is 19 MB.
+- **New agent steps:** Triage and Branch (previously only in a notebook), Guide rewritten as a single-turn call with
+  strict validation.
+- **Hybrid UX:** cloud consent sheet (default off, revocable), route strip and per-answer route badge with fallback
+  reason, limited mode for the no-model case.
+- **Safety:** stricter out-of-corpus gate, Guide/Branch output checks, prompt-injection test suite.
+- **Design:** answer screen with an emergency quick-call bar (999 / 112), tap-to-call verified contacts, numbered cited
+  steps; font bundled so nothing is fetched at launch.
+- **Kept from before:** the 41-card bilingual corpus and its source log, the retrieval approach, the app shell.
+
+## Limitations (honest)
+
+- **On-device inference was not demonstrated on a supported phone.** Every phone we could get (Galaxy A16, S22 Ultra,
+  S24 Ultra) reports Gemini Nano `UNAVAILABLE`; none is on the ML Kit supported-device list. The on-device path is built
+  and wired through the Firebase SDK, but untested on real Nano hardware.
+- **A budget phone without Nano, during a total shutdown, gets no model at all.** We measured this on the Galaxy A16:
+  offline requests fail in 50–95 ms. Niko Rada then switches to limited mode (verified cards and contacts, no AI).
+- On-device output quality in Kiswahili and Sheng is unknown (Google validates English and Korean only).
+- The firebase on-device SDK is experimental, foreground-only and subject to a per-app quota.
+- Judge builds use the App Check **debug** provider. A public release would use Play Integrity instead.
+
+## Future work
+
+iOS through Firebase AI Logic (Apple Foundation Models), Play Integrity in place of the debug provider, native-speaker
+review of the Sheng handling, and optional sync of Log reports to legal-aid partners.
 
 ## Repo layout
 
 ```
-lib/
-├── main.dart
-├── models/            # KnowledgeCard, IncidentReport
-├── services/
-│   ├── gemma_service.dart   # init, installModel, answer(), extractIncident()
-│   ├── rag.dart              # keyword/similarity retrieval over the corpus
-│   ├── extractor.dart        # free text/voice → strict-JSON incident report
-│   └── store.dart            # local persistence (reports, language pref)
-├── prompts/prompts.dart      # grounded-answer + extraction prompt templates
-├── providers/app_state.dart
-├── theme/app_theme.dart
-└── ui/                       # panic_grid, chat_screen, logger_screen, settings_screen, download_screen, response_screen
-assets/corpus/
-├── cards.jsonl        # 41 vetted, bilingual (en/sw) knowledge cards
-└── SOURCES.md         # provenance + verification log for every card and contact
-notebook/notebook.ipynb  # Kaggle-runnable proof of the same pipeline (real Gemma 4 E2B output)
+lib/agent/        Triage, Guide, Branch, AnswerFlow
+lib/inference/    InferenceService, hybrid channel client, cloud consent
+lib/services/     retrieval (rag.dart), local store
+lib/ui/           panic grid, Ask, answer screen, Log, consent sheet, route status, Settings
+android/app/src/main/kotlin/…/HybridInferencePlugin.kt   Firebase AI Logic hybrid inference
+assets/corpus/    cards.jsonl (41 cards, EN/SW), SOURCES.md
+test/             287 tests
+docs/             plan, research notes, test matrix, limited mode
 ```
-
-## Running the app
-
-```bash
-flutter pub get
-flutter run -d linux   # or macos/windows/android — same Dart API everywhere
-```
-
-On first run you'll hit the download screen (F0): it pulls the `.litertlm` Gemma 4 E2B weights (~2.6 GB) from `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face. Do this on Wi-Fi. After that, the app makes **zero network calls at inference time** — you can turn on airplane mode and it still answers.
-
-Android: `minSdk 26` (required by `flutter_gemma`'s `.litertlm` engine). Requires the Android SDK (platform 36, build-tools 36.0.0) — `flutter doctor` will tell you if it's missing; see the Android setup note below if so. Build a debug or release APK with:
-
-```bash
-flutter build apk --debug --target-platform android-arm64    # verified building clean, see status below
-flutter build apk --release --target-platform android-arm64
-```
-
-**Always pass `--target-platform android-arm64`.** `flutter_gemma_litertlm` only ships a prebuilt native library for `android_arm64` (no `armeabi-v7a`/`x86_64` build exists), so a non-restricted APK would install and then crash with `dlopen` on any non-arm64 device anyway. `android/app/build.gradle.kts` also declares `ndk.abiFilters = ["arm64-v8a"]`, but note: the Flutter Gradle plugin unconditionally resets `abiFilters` to its own full platform list on every build unless `-Pdisable-abi-filtering=true` is also passed (there's no clean `flutter build apk` CLI flag for that), so the declared `abiFilters` alone does **not** trim third-party AAR native libs (e.g. `sqlite3_flutter_libs`, the `jni` package) down to arm64-only — only `--target-platform android-arm64` reliably restricts Flutter's own engine + Dart AOT snapshot. In practice this leaves ~3 MB of harmless unused `armeabi-v7a`/`x86_64` `.so` files (`libsqlite3.so`, `libdartjni.so`) in the APK; the on-device inference layer (`libLiteRtLm.so` and its accelerators/companions) is correctly arm64-only either way since Native Assets only ever fetches the `android_arm64` bundle.
-
-Verified locally (2026-07-25, desktop-only, no phone): `flutter build apk --debug --target-platform android-arm64` builds clean (`✓ Built build/app/outputs/flutter-apk/app-debug.apk`, ~196 MB), `flutter analyze` stays at 0 issues. **This confirms the build compiles and packages correctly — it does not confirm on-device inference runs**, which is still unverified on real hardware (see `docs/PHONE_TEST.md`).
-
-### Android SDK setup (if `flutter doctor` shows no Android toolchain)
-
-```bash
-mkdir -p ~/Android/Sdk/cmdline-tools
-curl -sSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-cd /tmp && unzip -q cmdline-tools.zip && mv cmdline-tools ~/Android/Sdk/cmdline-tools/latest
-export ANDROID_HOME="$HOME/Android/Sdk"
-export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
-yes | sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-flutter config --android-sdk "$ANDROID_HOME"
-```
-
-Add the `export` lines to your shell profile (`~/.zshrc`/`~/.bashrc`) so they persist. No Android Studio needed — the command-line tools are sufficient. The NDK (28.2.13676358) and a couple of extra platforms get auto-installed by the first Gradle build itself (licenses must already be accepted, hence the step above).
-
-### Known issue: `libLiteRtLm` native library
-
-`flutter_gemma_litertlm`'s native library can fail to bundle correctly after certain rebuilds, surfacing as an opaque `dlopen: no such file` error on first inference. If you hit this:
-
-```bash
-flutter clean
-rm -rf ~/.cache/flutter_gemma/native        # Linux; macOS: ~/Library/Caches/flutter_gemma/native
-flutter pub get
-```
-
-This is a known limitation of Dart's Native Assets build hooks (shared-library "ownership" tracked across builds — see the package's own README troubleshooting section for the exact mechanism). It's the specific failure mode documented in `WRITEUP.md` — see there for the current status of resolving it on the desktop Linux build specifically (separate from the Android path this section covers).
-
-## Running the notebook
-
-`notebook/notebook.ipynb` is Kaggle-runnable top-to-bottom on a single GPU session (tested on a T4). It loads the real `google/gemma-4-e2b` weights via `transformers`, using the **exact same corpus and prompt templates** as the app — not a reimplementation — and demonstrates grounded/cited answers, trilingual generation, the refusal path, and incident extraction.
-
-## Corpus & sources
-
-Every knowledge card in `assets/corpus/cards.jsonl` cites a real authoritative source (ICRC, EFF Surveillance Self-Defense, Kenya Red Cross, KHRC, LSK, IMLU, Amnesty Kenya, KNCHR, Missing Voices). Every contact number was checked against the organisation's own site before inclusion; unverified numbers are excluded, never guessed. Full provenance log: [`assets/corpus/SOURCES.md`](assets/corpus/SOURCES.md).
 
 ## License
 
-Apache License 2.0 — see [`LICENSE`](LICENSE).
+Apache License 2.0. See [`LICENSE`](LICENSE).
