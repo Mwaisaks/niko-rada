@@ -1,8 +1,20 @@
 # Release prep: signed judge APK, release notes, Firebase/Cloud console checks (29 Nov 2026)
 
-Order (owner's): **1** create the keystore → **2** build the signed judge APK → **3** update the API-key restriction if
-one is set → **4** install on the A16 from a clean state and run `docs/TEST_MATRIX.md` → **5** console checks (section D)
-→ **6** owner confirms → publish the GitHub release. Nothing is published before step 6. No APK is ever committed.
+Keystore (fixed): **`~/keys/niko-rada-release.jks`**, alias **`niko-rada`**. Every command below uses these.
+
+## Checklist
+- [ ] 1. Create the keystore: `~/keys/niko-rada-release.jks`, alias `niko-rada` (section A).
+- [ ] 2. Back up the keystore **file** and its **password separately** (e.g. file on an encrypted USB / cloud drive,
+      password in a password manager). Never in the repo, never together.
+- [ ] 3. Add the `android/local.properties` lines (section B).
+- [ ] 4. Build with the password from the hidden prompt (section B).
+- [ ] 5. `apksigner` check: signer is your keystore (not "Android Debug"), app is debuggable (section B).
+- [ ] 6. Register the new SHA-1 on the Firebase API key if it is restricted (section C).
+- [ ] 7. Install on the A16 from a clean state (section C, last step).
+- [ ] 8. Run rows 1–12 of `docs/TEST_MATRIX.md`.
+- [ ] 9. Console checks (section D), then the owner confirms → publish the GitHub release (section E).
+
+Nothing is published before step 9. No APK is ever committed.
 
 No secret values go in this file, the repo, the release notes or the Devpost form.
 
@@ -26,13 +38,13 @@ keytool -genkeypair -v -keystore ~/keys/niko-rada-release.jks -alias niko-rada \
 ### `android/local.properties` (gitignored; add these lines, keep the existing `sdk.dir` / `flutter.sdk` lines)
 
 ```properties
-nikoRada.keystorePath=/home/<you>/keys/niko-rada-release.jks
+nikoRada.keystorePath=/home/<your-username>/keys/niko-rada-release.jks
 nikoRada.keyAlias=niko-rada
 nikoRada.judgeBuild=true
 nikoRada.appCheckDebugToken=<the App Check debug token registered in the Firebase console>
 ```
 
-`keystorePath` must be absolute. Passwords are **never** read from a file: `build.gradle.kts` takes them from the
+`keystorePath` must be absolute (Gradle does not expand `~`): it is `~/keys/niko-rada-release.jks` written out. Passwords are **never** read from a file: `build.gradle.kts` takes them from the
 environment only.
 
 ### Build command (from the repo root)

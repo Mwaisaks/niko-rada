@@ -36,7 +36,12 @@ Do not add a statistic without a source link. The owner checks each link before 
 | 1,133 deaths in the 2007–08 post-election violence | Why | [ICTJ, "Truth and Accountability for Kenya" (2009, PDF)](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf), summarising the Waki Commission (CIPEV) report; full report: [Kenya Parliament library record](https://libraryir.parliament.go.ke/items/f5cddc2c-be79-4c23-9174-d322177cc13e/full) | ICTJ: "The Commission's report, released October 15, 2008, documents 3,561 injuries, 117,216 instances of property destruction and 1,133 deaths". The full report (310 MB PDF) was **not opened**. |
 | Corpus card sources (ICRC, EFF, KRCS, KHRC, LSK, IMLU, …) | Safety design | `assets/corpus/SOURCES.md` | |
 
-### Where a source differs from our wording (listed, not changed; owner to decide)
+### Where a source differs from our wording
+Status 29 Nov (owner's instruction): README, DESIGN.md, WRITEUP.md and the Devpost draft now quote each source's own
+wording with attribution. Items 2–4 were removed from DESIGN.md and WRITEUP.md (replaced by sourced text); claims not
+checked against any source (June 2025 broadcast order, May 2025 High Court order, surveillance via electricity tokens /
+CCTV, the 2013 Uwiano point) are marked *(not checked against a source, 29 Nov 2026)* there. No number was changed;
+"~40%", "~84%" became the sources' "nearly 40%" and "84.1%".
 1. **40%: other measurements give different numbers.** NetBlocks (as reported by
    [Hypertext, 28 Jun 2024](https://htxt.co.za/2024/06/kenya-quietly-saw-an-internet-shutdown-during-violent-protests/)):
    availability "dropped from around 100 down to just over 40 percent", i.e. a drop of ~60%, a different measure.

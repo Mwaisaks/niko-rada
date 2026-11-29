@@ -24,16 +24,16 @@
 
 When Kenyans protest, two things happen with grim reliability — both documented in the last 24 months, not speculation:
 
-1. **The network goes dark.** On 25 June 2024, connectivity dropped ~40% nationwide across 20+ networks; telcos blamed "undersea cables" while NetBlocks found no physical damage. In June 2025 the Communications Authority ordered media to stop live-broadcasting protests. A May 2025 High Court order now bars shutdowns — but a court order doesn't restore your signal in the moment.
-2. **People are traced and taken.** Enforced disappearances rose 450% from 2023 to 2024. Victims — mostly young men 18–34 — were targeted for online posts. Surveillance reportedly leveraged mobile networks, electricity tokens, and CCTV.
+1. **The network goes dark.** On 25 June 2024, "connectivity dropped nationwide by nearly 40% across at least 20 networks according to measurements from IODA and Cloudflare" ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/)). Safaricom and Airtel blamed two subsea cables ([Internet Society Pulse](https://pulse.internetsociety.org/blog/kenya-internet-disrupted-amidst-protests)); IODA's later analysis found "3 signatures of a government-directed shutdown, 2 signatures of a spontaneous outage" ([IODA](https://ioda.inetintel.cc.gatech.edu/reports/the-kenya-june-25-2024-internet-disruption-subsea-cable-cut-or-shutdown/)). In June 2025 the Communications Authority ordered media to stop live-broadcasting protests *(not checked against a source, 29 Nov 2026)*. A May 2025 High Court order now bars shutdowns *(not checked against a source, 29 Nov 2026)* — but a court order doesn't restore your signal in the moment.
+2. **People are traced and taken.** Enforced disappearances "increased by 450% from 10 cases in 2023 to 55 in 2024"; 45 of the 55 victims were male ([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf)). Surveillance reportedly leveraged mobile networks, electricity-token data and CCTV *(not checked against a source, 29 Nov 2026)*.
 
 The exact moment a person most needs guidance and coordination — caught in tear gas, unsure where's safe, trying to reach family, watching someone get grabbed — is the moment their phone's internet is cut and any cloud app is dead weight.
 
-**The Kofi Annan Foundation's Electoral Vulnerability Index (July 2026) puts Kenya at ~84% probability of election-related violence in August 2027.** A scheduled event with a documented playbook.
+**For Kenya's August 2027 general elections, the Kofi Annan Foundation's Electoral Vulnerability Index 2026–2027 (released June 2026) gives a "predicted probability of any electoral violence" of 84.1% ([Kenya country analysis](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)).** A scheduled event with a documented playbook.
 
 ## 2. The insight
 
-Kenya already proved that *information infrastructure changes the death toll*. The 2007–08 post-election violence killed 1,133 people; 2013 was comparatively peaceful, largely because of deliberately built peace-messaging and early-warning systems (Uwiano, local peace committees, SMS trees). Niko Rada extends that to the individual and fixes its fatal flaw: **those systems assumed the network was up. Niko Rada assumes it is down.**
+Kenya already proved that *information infrastructure changes the death toll*. The Waki Commission's report documents 1,133 deaths from the 2007–08 post-election violence ([ICTJ summary](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)); 2013 was comparatively peaceful, largely because of deliberately built peace-messaging and early-warning systems (Uwiano, local peace committees, SMS trees) *(not checked against a source, 29 Nov 2026)*. Niko Rada extends that to the individual and fixes its fatal flaw: **those systems assumed the network was up. Niko Rada assumes it is down.**
 
 The enabling technical fact: **an open-weights model on the device keeps working when the network is cut, and nothing it processes ever leaves the phone.** That single property is both the feature and the safety guarantee — and it's why Gemma is the right tool, not a bolted-on chatbot. On a budget Tecno/Infinix with 6–8 GB RAM (the phone most Kenyan students and workers actually own), on-device is the *only* shape that works.
 
@@ -203,7 +203,7 @@ ACCOUNT: {{free_text_or_transcript}}
 
 ## 14. Demo script (rehearse exactly)
 
-1. **Stage (15s):** "84% chance of violence in 2027. When Kenyans protest, the internet gets cut and people get traced. Cloud apps die exactly when you need them."
+1. **Stage (15s):** "The Kofi Annan Foundation puts the probability of any electoral violence in Kenya's 2027 elections at 84.1%. When Kenyans protest, the internet gets cut and people get traced. Cloud apps die exactly when you need them."
 2. **Install / open the APK on a real budget Android.**
 3. **Kill connectivity — visibly.** Airplane mode ON, on camera. "Everything from here runs on this phone."
 4. **F2 — tap "Tear gas."** Grounded 3-step answer in ~seconds, offline, in Kiswahili. Point out citation + disclaimer.

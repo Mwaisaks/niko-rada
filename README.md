@@ -16,16 +16,15 @@ Built for **#BuildHybridAI 2026** (Android). License: [Apache-2.0](LICENSE).
 
 ## Why
 
-- **The network goes dark.** During the Finance Bill protests on 25 June 2024, connectivity in Kenya dropped by nearly
-  40% across at least 20 networks, per IODA and Cloudflare measurements
-  ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/)).
-- **People are taken.** Enforced disappearances rose 450%, from 10 cases in 2023 to 55 in 2024
+- **The network goes dark.** On 25 June 2024, "connectivity dropped nationwide by nearly 40% across at least 20
+  networks according to measurements from IODA and Cloudflare" ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/), 25 June 2024).
+- **People are taken.** Enforced disappearances "increased by 450% from 10 cases in 2023 to 55 in 2024"
   ([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf), Table 1).
-- **The next test is scheduled.** The Kofi Annan Foundation's Electoral Vulnerability Index puts the predicted
-  probability of any electoral violence around Kenya's August 2027 elections at 84.1%
-  ([EVI 2026–2027, Kenya](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)).
-- **Information changes the toll.** The 2007–08 post-election violence killed 1,133 people, according to the Waki
-  Commission ([ICTJ summary](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
+- **The next test is scheduled.** For Kenya's August 2027 general elections, the Kofi Annan Foundation's Electoral
+  Vulnerability Index gives a "predicted probability of any electoral violence" of 84.1%
+  ([EVI 2026–2027, Kenya country analysis](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf), June 2026).
+- **Information changes the toll.** The Waki Commission's report "documents … 1,133 deaths as a result of the
+  post-election violence" of 2007–08 ([ICTJ, 2009](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
 
 The moments when someone most needs clear safety guidance are the moments a cloud-only app stops working. Niko Rada is
 designed to assume the network is down:
