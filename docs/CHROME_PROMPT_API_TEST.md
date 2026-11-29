@@ -8,6 +8,56 @@ Sources read 27 Nov: https://developer.chrome.com/docs/ai/prompt-api (updated 21
 https://developer.chrome.com/docs/ai/get-started, https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.
 **Confirmed** = on those pages. **Unconfirmed** = not stated there.
 
+## Update 29 Nov 2026: Chrome 158 and Gemma 4 (read this first)
+
+Owner's report: Chrome **158.0.8127.88** on Ubuntu. Searching `chrome://flags` for "on-device" shows no "Prompt API for
+Gemini Nano" flag; a flag says Gemma 4 is used for all built-in AI APIs on this build.
+
+**Which flags to search for.** "on-device" misses them. In `chrome://flags`, search for each of:
+- **`Gemma 4`** or **`built-in AI`**: the flag **"Gemma 4 for Built-in AI"** (`#gemma4-for-built-in-ai`). This is the
+  one the hackathon FAQ names (quote below). **Confirmed** (Devpost FAQ; third-party: calvin.my, PiunikaWeb, a
+  `swissspidy/web-ai-evals` PR, which saw it from Chrome 153/154).
+- **`prompt api`**: older names `#prompt-api-for-gemini-nano` and `#prompt-api-for-gemini-nano-multimodal-input` (the
+  latter still named in Firebase's web guide). **Unconfirmed** whether either still exists on 158; the Prompt API
+  shipped on the web in Chrome 148, so they may be gone.
+- **`optimization guide`**: `#optimization-guide-on-device-model`. **Unconfirmed** on 158.
+- No source names a "Decisions API" flag. The flag you saw is probably the Gemma 4 flag or a related one
+  (**unconfirmed**); note its exact name and text in section 4.
+
+**What model Chrome 158 uses.**
+- Chrome's own docs still say Gemini Nano: "The Prompt API uses the Gemini Nano model in Chrome"
+  (https://developer.chrome.com/docs/ai/prompt-api, updated 21 Oct 2026). No developer.chrome.com page read mentions
+  Gemma. **Confirmed.**
+- Third-party sources show Gemma 4 (`gemma4-2b-it`, a ~2.4 GB component) as an opt-in built-in model since about
+  Chrome 153/154, behind the flag above. **Confirmed (third-party only).**
+- Whether Gemma 4 is the **default** on stable 158, or Nano was retired: **unconfirmed.** No chromestatus entry or
+  release note found. With both installed, Google doesn't document which one answers.
+- JavaScript cannot ask which model answered. Check **`chrome://on-device-internals` → Model Status** for the installed
+  model name and version, and record it in section 4. **Confirmed** (Chrome built-in model management docs).
+
+**Does Firebase AI Logic still report on-device?** Yes, as far as the SDK source shows. The web SDK wraps Chrome's
+`LanguageModel`, checks only `availability()`, and sets `inferenceSource: ON_DEVICE` whenever Chrome answers. It never
+checks the model's name (`packages/ai/src/methods/chrome-adapter.ts`, `requests/hybrid-helpers.ts` in
+`firebase/firebase-js-sdk`, main branch). So a Gemma 4 answer is reported as `on_device`. **Confirmed from source;**
+not run by us.
+
+**Would it count for the Web track?** Very likely yes. The Devpost FAQ treats the Gemma 4 flag as how you get
+"Gemini Nano 4" in Chrome:
+> "How do I enable Gemini Nano 4 in Chrome? It's available through the Chrome Prompt API. In chrome://flags, search for
+> "Gemma 4 for Built-in AI" and enable it. On-device inference on web only runs in Chrome versions and devices that
+> support Nano."
+
+(https://firebasehybridaihackathon.devpost.com/details/faqs, read 29 Nov.) The rules word the Web track as "Integrating
+with Gemini Nano 4 via Firebase AI Logic". **Unconfirmed:** an explicit statement from the organisers that a Gemma 4
+answer counts; ask on the Devpost discussion board if the web companion is ever built.
+
+**Also from the FAQ, relevant to Android:** "Gemini Nano 4 runs on many Android devices, including Pixel 10 and 11,
+Galaxy S26+, Z Fold8 and Z Flip8." None of the phones we tried (A16, S22 Ultra, S24 Ultra) is on that list.
+
+**What to try on the laptop now:** enable "Gemma 4 for Built-in AI", relaunch, then run section 1 unchanged
+(`LanguageModel` API is the same). Expect a ~2.4 GB download (third-party figure). A third-party test saw `create()`
+crash (SIGILL) on a 4-core VM with no GPU; real hardware is unknown.
+
 ## 0. Before you start
 - **Chrome version:** open `chrome://version`. The Prompt API status table lists the web API in **Chrome 148**; the
   Firebase hybrid web page says Chrome Desktop **139+**. Update Chrome to the latest stable first.
@@ -97,7 +147,7 @@ download: a reply then proves it ran on-device.
 1. Check `chrome://version`. Below 148 (web API) → update Chrome, restart, retry.
 2. Check you are on an **https** page in a normal window (not `about:blank`, Incognito, a `chrome://` page, an
    extension page or a worker).
-3. Open `chrome://flags`, search for **`prompt-api`**. The Firebase hybrid page asks for
+3. Open `chrome://flags`, search for **`Gemma 4`** first (see the 29 Nov update above), then **`prompt api`**. The Firebase hybrid page asks for
    `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` → **Enabled**; if a plain
    `#prompt-api-for-gemini-nano` flag also exists, enable it too. Relaunch Chrome. (Only the multimodal flag is named in
    the docs read today; any other flag name is **unconfirmed**.)
@@ -127,7 +177,8 @@ download: a reply then proves it ran on-device.
 |---|---|
 | Date / time (EAT) | |
 | Chrome version (`chrome://version`) | |
-| Flags changed | |
+| Flags changed (exact names and descriptions, incl. the Gemma 4 / "Decisions" flag) | |
+| Built-in model shown in on-device-internals (Gemini Nano version or Gemma 4) | |
 | `availability` before / after download | |
 | Download time | |
 | Model version (on-device-internals) | |
