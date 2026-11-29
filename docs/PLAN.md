@@ -199,6 +199,25 @@ Nothing merges into `main` from `feat/phase1-core` until this is decided.
 - Today's order: safety (output checks, prompt-injection tests) → design pass on the answer screen → release APK → test
   matrix.
 
+### 2026-11-29 — Chrome 158: Prompt API `'downloadable'`; Gemma 4 download test running. Reported by owner.
+- Owner's laptop, Chrome **158.0.8127.88**, Ubuntu. With the Prompt API flag enabled,
+  `LanguageModel.availability()` returns **`'downloadable'`**. The **"Very Low" performance class did not block it.**
+- Owner is now enabling **"Gemma 4 for Built-in AI"** and running the download test (`docs/CHROME_PROMPT_API_TEST.md`).
+  The hackathon FAQ names that flag as the way to get "Gemini Nano 4" in Chrome.
+- **Web companion stays on hold until the owner says "go".**
+- **Go/no-go test it depends on:** `nrRun()` returns a reply with **Wi-Fi off**, after the download has finished.
+  That proves the reply came from the on-device model.
+- **Hard cutoff if the owner says "go":** no on-device reply in the web page (through Firebase AI Logic,
+  `inferenceSource` = on-device, Wi-Fi off) within **4 hours of starting** → stop the web companion and stay
+  Android-only.
+
+### 2026-11-29 — Official rules, "Financial or Preferential Support": does not apply. Stated by owner.
+- Rule (https://firebasehybridaihackathon.devpost.com/rules, read 29 Nov): "A Project must not have been developed, or
+  derived from a Project developed, with financial or preferential support from the Sponsor or Administrator", incl.
+  funding, investment, contracts or a commercial license from Google or Devpost before the end of the submission period.
+- Owner: Niko Rada received **no funding or support of any kind from Google, Devpost or the Kaggle sprint**
+  (Build with Gemma: GDG on Campus UoN). The rule does not apply.
+
 ## Open risks (from Phase 0 research; unconfirmed)
 1. **On-device Kiswahili/Sheng quality.** Google validates only English and Korean on-device. Mitigation: language design
    above; test on the Nano phone (Phase 4 matrix row).

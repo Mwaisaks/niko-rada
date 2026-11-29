@@ -41,6 +41,10 @@ One submission can win **one Grand Prize-tier prize and up to one "Best of" priz
 - **No production API keys, live project secrets or PII** in the repo, the submission form, or the testing
   instructions. Judges set up their own Firebase project from `google-services.json.example` (see `docs/README_PLAN.md`);
   the APK's own Firebase config is restricted to our package name and signing certificate.
+- **Financial or Preferential Support** (Rules, read 29 Nov): a project must not be developed or derived from a project
+  developed with financial or preferential support (funding, investment, contract, commercial license) from Google or
+  Devpost. **Does not apply:** the owner confirmed no funding or support from Google, Devpost or the Kaggle sprint
+  (Decision log, 29 Nov).
 - **Commits after the deadline are not evaluated.** Tag the submitted commit; anything pushed later does not count.
 
 ## Judging criteria (the four things to tailor everything to)

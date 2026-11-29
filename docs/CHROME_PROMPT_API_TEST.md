@@ -8,6 +8,21 @@ Sources read 27 Nov: https://developer.chrome.com/docs/ai/prompt-api (updated 21
 https://developer.chrome.com/docs/ai/get-started, https://firebase.google.com/docs/ai-logic/hybrid/web/get-started.
 **Confirmed** = on those pages. **Unconfirmed** = not stated there.
 
+## Result so far (29 Nov 2026, owner)
+- Chrome **158.0.8127.88**, Ubuntu. With the Prompt API flag enabled, `LanguageModel.availability()` returns
+  **`'downloadable'`**. The **"Very Low" performance class did not block it.**
+- Next (running now): enable **"Gemma 4 for Built-in AI"**, relaunch, `await nrRun()` to download and get a reply.
+
+### Go/no-go test for the web companion
+1. Download finished: `await nrCheck()` prints `availability: available`.
+2. **Turn Wi-Fi off** (and unplug Ethernet). Confirm offline, e.g. `navigator.onLine` prints `false`.
+3. `await nrRun()` prints a one-line reply such as `tear_gas|high|yes`.
+4. Record in section 4: reply verbatim, times, the model shown in `chrome://on-device-internals`.
+
+**Pass** = a reply in step 3 with Wi-Fi off. The web companion still waits for the owner's "go". If "go": hard cutoff
+of **4 hours** from the start of web work; no on-device reply in the web page through Firebase AI Logic by then → stop
+(PLAN.md Decision log, 29 Nov).
+
 ## Update 29 Nov 2026: Chrome 158 and Gemma 4 (read this first)
 
 Owner's report: Chrome **158.0.8127.88** on Ubuntu. Searching `chrome://flags` for "on-device" shows no "Prompt API for
@@ -184,5 +199,6 @@ download: a reply then proves it ran on-device.
 | Model version (on-device-internals) | |
 | Reply (verbatim) | |
 | Session create time / prompt time | |
-| Works with Wi-Fi off after download? | |
+| Works with Wi-Fi off after download? (go/no-go) | |
+| Performance class (on-device-internals) | Very Low (29 Nov); did not block `'downloadable'` |
 | Broker State errors, if any | |

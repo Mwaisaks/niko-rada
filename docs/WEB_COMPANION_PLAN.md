@@ -5,6 +5,10 @@
 `lib/`, `android/` or the Android scope freeze. It is not a Flutter web port.
 
 ## Why, and the go/no-go test
+- **Updated 29 Nov (owner):** Chrome 158 returns `'downloadable'` with the Prompt API flag; the Gemma 4 download test
+  is running. **Go/no-go test:** `nrRun()` returns a reply with **Wi-Fi off**. Still on hold until the owner says "go".
+  **If "go": hard cutoff of 4 hours from the start.** No on-device reply in the web page (Firebase AI Logic,
+  `inferenceSource` on-device, Wi-Fi off) by then → stop, stay Android-only. (PLAN.md Decision log, 29 Nov.)
 - No Nano phone is confirmed (A16, S24 Ultra, S22 Ultra all `UNAVAILABLE`). Chrome on the owner's 16 GB laptop
   reported `'downloadable'` on 26 Nov.
 - If `docs/CHROME_PROMPT_API_TEST.md` reaches `'available'` and a real `prompt()` reply, the web companion is the only
