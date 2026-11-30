@@ -21,10 +21,12 @@ import {
   InferenceSource,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
 
+import { resolveMode, availabilityOf, InferenceError, Mode } from './routing.js';
+
 export { InferenceMode, InferenceSource };
 
 export const CLOUD_MODEL = 'gemini-3.5-flash-lite'; // same default as the Android app
-const MAX_OUTPUT_TOKENS = 256;
+const MAX_OUTPUT_TOKENS = 240; // Guide's budget (lib/agent/guide.dart: maxOutputTokens), under the 256 on-device guidance
 
 // English only on-device (Chrome validates en, ja, es, de, fr; Kiswahili is shown from verified cards instead).
 const ON_DEVICE_CREATE_OPTIONS = {
@@ -111,4 +113,55 @@ export async function generate(prompt, mode) {
     mode,
     latencyMs: Math.round(performance.now() - t0),
   };
+}
+
+export function isReady() {
+  return ai !== null;
+}
+
+/**
+ * The adapter the Ask flow (flow.js) uses. Consent is read on every call, so revoking it applies to the next request.
+ * @param {() => boolean} getConsent
+ */
+export function makeInferenceAdapter(getConsent) {
+  let lastOnDeviceStatus = 'unknown';
+  return {
+    async availability() {
+      lastOnDeviceStatus = await onDeviceAvailability();
+      return availabilityOf({
+        online: navigator.onLine,
+        onDeviceStatus: lastOnDeviceStatus,
+        cloudConsent: getConsent(),
+        error: isReady() ? null : 'FIREBASE_NOT_CONFIGURED',
+      });
+    },
+
+    async generate(prompt, { preference }) {
+      if (!isReady()) throw new InferenceError('FIREBASE_NOT_CONFIGURED', 'Firebase is not set up');
+      const mode = resolveMode(preference, getConsent());
+      if (mode === null) throw new InferenceError('NO_CONSENT', 'cloud-only request without consent');
+      const online = navigator.onLine;
+      if (!online && mode === Mode.ONLY_IN_CLOUD) throw new InferenceError('OFFLINE', 'offline');
+      try {
+        const r = await generate(prompt, mode);
+        return { ...r, fallbackReason: fallbackReason(mode, r.route, lastOnDeviceStatus) };
+      } catch (e) {
+        const onDeviceReady = lastOnDeviceStatus === 'available';
+        if (!online && !onDeviceReady) throw new InferenceError('NO_ROUTE', 'offline, no on-device model');
+        throw new InferenceError('MODEL_ERROR', `${e?.code ?? e?.name ?? 'error'}: ${e?.message ?? e}`);
+      }
+    },
+  };
+}
+
+/** Why the cloud served a request that preferred on-device (shown next to the route badge). */
+function fallbackReason(mode, route, onDeviceStatus) {
+  if (route !== 'in_cloud' || mode !== Mode.PREFER_ON_DEVICE) return null;
+  switch (onDeviceStatus) {
+    case 'no-api': return 'this browser has no on-device model API';
+    case 'unavailable': return 'on-device model not supported on this device';
+    case 'downloadable': return 'on-device model not downloaded yet';
+    case 'downloading': return 'on-device model still downloading';
+    default: return 'on-device model could not answer';
+  }
 }
