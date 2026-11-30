@@ -1,5 +1,9 @@
 # Niko Rada: an offline safety companion for when the network goes dark
 
+> **Historical document.** This describes the earlier Gemma-based build (`flutter_gemma`, Gemma 4 E2B on-device),
+> made for the Build with Gemma sprint before the #BuildHybridAI window (baseline commit `c745a39`). It is kept for
+> history. The current app runs on Firebase AI Logic hybrid inference: see [`README.md`](README.md).
+
 *Build with Gemma — GDG on Campus UoN · Track: Civic Engagement & Accessibility*
 
 **Niko Rada** — "stay alert," a common Kiswahili-Sheng phrase, used here descriptively.

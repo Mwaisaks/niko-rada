@@ -1,5 +1,9 @@
 # Niko Rada — DESIGN.md
 
+> **Historical document.** This describes the earlier Gemma-based build (`flutter_gemma`, Gemma 4 E2B on-device),
+> made for the Build with Gemma sprint before the #BuildHybridAI window (baseline commit `c745a39`). It is kept for
+> history. The current app runs on Firebase AI Logic hybrid inference: see [`README.md`](README.md).
+
 > **The offline safety companion for when the network goes dark.**
 > An Android app where Gemma 4 runs entirely on the phone. Install it once on Wi-Fi; then, during a protest or blackout, it gives grounded, verified safety guidance in airplane mode — in English, Kiswahili, or Sheng — with nothing ever leaving the device.
 

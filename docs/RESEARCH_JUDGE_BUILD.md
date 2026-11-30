@@ -66,7 +66,7 @@ Background, **confirmed** from the docs and from our own spike:
   SHA-1 registered must be the one of the keystore that signs the published APK. To print it:
   `cd android && ./gradlew signingReport` (prints the SHA-1, no secret). Back the keystore up; losing it means
   re-registering.
-  Update 29 Nov: the release keystore is `~/keys/niko-rada-release.jks`, alias `niko-rada` (`docs/RELEASE_PREP.md`).
+  Update 30 Nov: the release keystore is `/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release` (`docs/RELEASE_PREP.md`).
 - **Unconfirmed:** that `firebase-ai` 18.2.0 sends the Android identification headers. Verify with one cloud call
   after restricting. A 403 means the restriction or the allowlist is wrong.
 

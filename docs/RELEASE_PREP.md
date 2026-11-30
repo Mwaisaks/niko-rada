@@ -1,9 +1,9 @@
 # Release prep: signed judge APK, release notes, Firebase/Cloud console checks (29 Nov 2026)
 
-Keystore (fixed): **`~/keys/niko-rada-release.jks`**, alias **`niko-rada`**. Every command below uses these.
+Keystore (owner's): **`/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`**, alias **`niko-rada-release`**. Every command below uses these.
 
 ## Checklist
-- [ ] 1. Create the keystore: `~/keys/niko-rada-release.jks`, alias `niko-rada` (section A).
+- [x] 1. Create the keystore: `/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release` (section A; done by the owner).
 - [ ] 2. Back up the keystore **file** and its **password separately** (e.g. file on an encrypted USB / cloud drive,
       password in a password manager). Never in the repo, never together.
 - [ ] 3. Add the `android/local.properties` lines (section B).
@@ -20,31 +20,29 @@ No secret values go in this file, the repo, the release notes or the Devpost for
 
 ---
 
-## A. Keystore (owner)
+## A. Keystore (owner; already created)
 
-Keep it **outside the repo** and back it up (losing it means a new SHA-1 and re-registering). For example:
+`/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release`. Outside the repo. Back up the file and its password separately (losing it means a new SHA-1
+and re-registering).
+
+Check the alias and print the SHA-1 (asks for the password; prints no secret):
 
 ```bash
-mkdir -p ~/keys && cd ~/keys
-keytool -genkeypair -v -keystore ~/keys/niko-rada-release.jks -alias niko-rada \
-  -keyalg RSA -keysize 4096 -validity 10000 -storetype PKCS12
+keytool -list -v -keystore /home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks -alias niko-rada-release | grep -E "Alias name|SHA1"
 ```
-
-`keytool` asks for the password and the certificate name fields. Use a name, not personal details, if you prefer
-(e.g. "Niko Rada"). With PKCS12 the key password is the store password.
 
 ## B. Build the signed judge APK
 
 ### `android/local.properties` (gitignored; add these lines, keep the existing `sdk.dir` / `flutter.sdk` lines)
 
 ```properties
-nikoRada.keystorePath=/home/<your-username>/keys/niko-rada-release.jks
-nikoRada.keyAlias=niko-rada
+nikoRada.keystorePath=/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks
+nikoRada.keyAlias=niko-rada-release
 nikoRada.judgeBuild=true
 nikoRada.appCheckDebugToken=<the App Check debug token registered in the Firebase console>
 ```
 
-`keystorePath` must be absolute (Gradle does not expand `~`): it is `~/keys/niko-rada-release.jks` written out. Passwords are **never** read from a file: `build.gradle.kts` takes them from the
+`keystorePath` must be absolute (Gradle does not expand `~`). Passwords are **never** read from a file: `build.gradle.kts` takes them from the
 environment only.
 
 ### Build command (from the repo root)
