@@ -56,10 +56,16 @@ Open **http://localhost:8080** in Chrome. Use `localhost` (not `127.0.0.1`), so 
 Chrome's built-in model runs on desktop Chrome (Linux, macOS 13+, Windows 10+) with about 22 GB free disk and either a
 GPU with more than 4 GB VRAM or 16 GB RAM and 4+ CPU cores.
 1. `chrome://flags` → search **"Gemma 4"** and **"prompt api"**; enable the built-in AI / Prompt API flags; relaunch.
-2. The status strip shows **On-device AI: not downloaded** → open `probe.html` and click **Get the on-device model**
-   (a click is required), or wait for Chrome to download it. `chrome://on-device-internals` shows progress.
+2. The status strip shows **On-device AI: not downloaded** and a **Get the on-device model** button (also offered on
+   English answers shown in limited mode). Click it (Chrome needs a click to start the download). The chip shows
+   progress; `chrome://on-device-internals` shows details. The download is several GB.
 3. When the strip says **On-device AI ready**, English answers run on-device, even with Wi-Fi off once the page is
    loaded. Kiswahili/Sheng answers use the cloud (with consent), or show the verified Kiswahili cards.
+
+### Route badge
+Every answer ends with a badge: **On device** (green), **Cloud** (blue, with the fallback reason when the on-device
+model couldn't answer), or **No AI used** (refusals and verified-cards answers). In Kiswahili/Sheng: *Kwenye kifaa*,
+*Mtandaoni (cloud)*, *Hakuna AI iliyotumika*.
 
 ### What you'll see without any setup
 With no `firebase-config.js` the page still opens: the gate, panic buttons and verified cards work, and the strip says

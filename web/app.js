@@ -1,7 +1,7 @@
 // UI wiring and state. No model calls here: the Ask flow reaches the model only through the adapter from
 // inference.js. All model and card text is rendered with textContent (never innerHTML).
 
-import { init, loadFirebaseConfig, makeInferenceAdapter, onDeviceAvailability, isReady } from './inference.js';
+import { init, loadFirebaseConfig, makeInferenceAdapter, onDeviceAvailability, downloadOnDeviceModel, isReady } from './inference.js';
 import { Rag, cardTitle, cardContent } from './rag.js';
 import { AnswerFlow, Text, LimitedReason } from './flow.js';
 import { ConsentStore, ConsentText } from './consent.js';
@@ -32,16 +32,32 @@ const UI = {
   en: { tagline: 'Safety companion — verified guidance, even offline', panic: "What's happening:", ask: 'Or describe it',
     askBtn: 'Ask', placeholder: 'e.g. tear gas near me, my eyes are burning', emergency: 'Emergency',
     thinking: 'Checking the verified library…', steps: 'What to do', sources: 'Verified sources',
-    contacts: 'Who to contact', online: 'Online', offline: 'Offline' },
+    contacts: 'Who to contact', online: 'Online', offline: 'Offline',
+    badgeDevice: 'On device', badgeCloud: 'Cloud', badgeNone: 'No AI used', fallback: 'Fallback',
+    dev: { available: 'On-device AI ready', downloadable: 'On-device AI: not downloaded', downloading: 'On-device AI: downloading',
+      unavailable: 'On-device AI: not supported here', 'no-api': 'On-device AI: not in this browser',
+      unknown: 'On-device AI: checking…' },
+    devOther: 'On-device AI', cloudOn: 'Cloud AI: on', cloudOff: 'Cloud AI: off', notSetUp: 'AI not set up',
+    getModel: 'Get the on-device model', gettingModel: 'Downloading on-device model', allowCloud: 'Review and allow cloud AI',
+    modelReady: 'On-device model ready. Ask again.' },
   sw: { tagline: 'Msaidizi wa usalama — mwongozo uliothibitishwa, hata bila mtandao', panic: 'Chagua hali yako:',
     ask: 'Au eleza hali', askBtn: 'Uliza', placeholder: 'mf. machozi ya kutoa karibu nami', emergency: 'Dharura',
     thinking: 'Inakagua maktaba iliyothibitishwa…', steps: 'Cha kufanya', sources: 'Vyanzo vilivyothibitishwa',
-    contacts: 'Wasiliana na', online: 'Mtandaoni', offline: 'Nje ya mtandao' },
+    contacts: 'Wasiliana na', online: 'Mtandaoni', offline: 'Nje ya mtandao',
+    badgeDevice: 'Kwenye kifaa', badgeCloud: 'Mtandaoni (cloud)', badgeNone: 'Hakuna AI iliyotumika', fallback: 'Sababu',
+    dev: { available: 'AI ya kifaa iko tayari', downloadable: 'AI ya kifaa: haijapakuliwa', downloading: 'AI ya kifaa: inapakuliwa',
+      unavailable: 'AI ya kifaa: haiwezekani hapa', 'no-api': 'AI ya kifaa: haipo kwenye kivinjari hiki',
+      unknown: 'AI ya kifaa: inakagua…' },
+    devOther: 'AI ya kifaa', cloudOn: 'AI ya mtandaoni: imewashwa', cloudOff: 'AI ya mtandaoni: imezimwa',
+    notSetUp: 'AI haijawekwa', getModel: 'Pakua AI ya kifaa', gettingModel: 'Inapakua AI ya kifaa',
+    allowCloud: 'Kagua na ruhusu AI ya mtandaoni', modelReady: 'AI ya kifaa iko tayari. Uliza tena.' },
 };
 UI.sheng = { ...UI.sw, tagline: 'Safety msaidizi — verified guidance, hata bila net', panic: 'Chagua situation:' };
 
 const state = {
   lang: 'en',
+  devStatus: 'unknown', // Chrome's LanguageModel.availability()
+  downloadPct: null,
   consent: new ConsentStore(), // cloud consent: off by default, revocable, read on every model call
   rag: null,
   flow: null,
@@ -64,17 +80,50 @@ async function refreshStatus() {
   const on = state.consent.granted;
   cloud.className = `chip switch ${on ? 'ok' : ''}`;
   cloud.setAttribute('aria-pressed', String(on));
-  cloud.textContent = !isReady() ? 'AI not set up' : on ? 'Cloud AI: on' : 'Cloud AI: off';
+  cloud.textContent = !isReady() ? t('notSetUp') : on ? t('cloudOn') : t('cloudOff');
   cloud.title = on ? 'Cloud AI is allowed. Click to turn it off.' : 'Cloud AI is off. Click to review and allow it.';
 
   const dev = $('st-device');
   const s = await onDeviceAvailability();
-  const label = {
-    available: 'On-device AI ready', downloadable: 'On-device AI: not downloaded', downloading: 'On-device AI: downloading',
-    unavailable: 'On-device AI: not supported', 'no-api': 'On-device AI: not in this browser',
-  }[s] ?? `On-device AI: ${s}`;
+  state.devStatus = s;
+  let label = t('dev')[s] ?? `${t('devOther')}: ${s}`;
+  if (s === 'downloading' && state.downloadPct !== null) label += ` ${state.downloadPct}%`;
   dev.className = `chip ${s === 'available' ? 'ok' : 'warn'}`;
   dev.textContent = label;
+  // "Get the on-device model": only when Chrome can download it, we're online, and Firebase is set up.
+  const get = $('st-get');
+  get.hidden = !(isReady() && navigator.onLine && (s === 'downloadable' || s === 'downloading'));
+  get.disabled = s === 'downloading' || state.downloadPct !== null;
+  get.textContent = get.disabled ? t('gettingModel') : t('getModel');
+}
+
+/** Starts Chrome's on-device model download (needs this click) and polls until Chrome reports it available. */
+async function getOnDeviceModel() {
+  if (!isReady() || state.downloadPct !== null) return;
+  state.downloadPct = 0;
+  refreshStatus();
+  try {
+    await downloadOnDeviceModel((f) => {
+      state.downloadPct = Math.min(100, Math.round(f * 100));
+      refreshStatus();
+    });
+  } catch (e) {
+    console.warn('[NikoRada] on-device model download failed', e);
+    state.downloadPct = null;
+    refreshStatus();
+    return;
+  }
+  // initializeDeviceModel() starts the download and returns; poll Chrome's own status until it is ready.
+  for (let i = 0; i < 360; i++) {
+    await new Promise((r) => setTimeout(r, 5000));
+    if ((await onDeviceAvailability()) === 'available') break;
+  }
+  state.downloadPct = null;
+  await refreshStatus();
+  if (state.devStatus === 'available') {
+    const banner = document.querySelector('#answer .banner');
+    if (banner) banner.append(el('p', { className: 'banner-note', textContent: t('modelReady') }));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -125,10 +174,10 @@ function sourceBlock(card, open = false) {
 
 function routeLine(out) {
   const line = el('div', { className: 'route-line' });
-  if (out.route === 'on_device') line.append(el('span', { className: 'badge on_device', textContent: 'On device' }));
-  else if (out.route === 'in_cloud') line.append(el('span', { className: 'badge in_cloud', textContent: 'Cloud' }));
-  else line.append(el('span', { className: 'badge none', textContent: 'No AI used' }));
-  if (out.fallbackReason) line.append(el('span', { textContent: `Fallback: ${out.fallbackReason}` }));
+  if (out.route === 'on_device') line.append(el('span', { className: 'badge on_device', textContent: t('badgeDevice') }));
+  else if (out.route === 'in_cloud') line.append(el('span', { className: 'badge in_cloud', textContent: t('badgeCloud') }));
+  else line.append(el('span', { className: 'badge none', textContent: t('badgeNone') }));
+  if (out.fallbackReason) line.append(el('span', { textContent: `${t('fallback')}: ${out.fallbackReason}` }));
   if (out.latencyMs !== undefined) line.append(el('span', { textContent: `${out.latencyMs} ms` }));
   return line;
 }
@@ -155,19 +204,26 @@ function render(query, out) {
   }
   // limited: verified cards verbatim, no generated text
   const main = el('div', { className: 'card' }, echo,
-    el('div', { className: 'banner' }, Text.limitedBanner(out.reason, state.lang),
-      out.reason === LimitedReason.noConsent && isReady() ? allowButton(query) : null),
+    el('div', { className: 'banner' }, Text.limitedBanner(out.reason, state.lang), limitedActions(out.reason, query)),
     ...out.cards.map((c, i) => sourceBlock(c, i === 0)), routeLine({ route: null }));
   box.replaceChildren(main, contactsCard(out.contacts));
 }
 
-function allowButton(query) {
-  const b = el('button', { className: 'btn small', type: 'button',
-    textContent: state.lang === 'en' ? 'Review and allow cloud AI' : 'Kagua na ruhusu AI ya mtandaoni' });
-  b.addEventListener('click', async () => {
-    if (await openConsent()) ask(query);
-  });
-  return el('div', { className: 'banner-actions' }, b);
+/** What the user can do about a limited answer: get the on-device model, and/or allow the cloud (with consent). */
+function limitedActions(reason, query) {
+  const actions = [];
+  const canDownload = isReady() && navigator.onLine && state.devStatus === 'downloadable' && state.lang === 'en';
+  if (canDownload && (reason === LimitedReason.noConsent || reason === LimitedReason.noRoute)) {
+    const g = el('button', { className: 'btn small ghost', type: 'button', textContent: t('getModel') });
+    g.addEventListener('click', () => { g.disabled = true; g.textContent = t('gettingModel'); getOnDeviceModel(); });
+    actions.push(g);
+  }
+  if (reason === LimitedReason.noConsent && isReady()) {
+    const b = el('button', { className: 'btn small', type: 'button', textContent: t('allowCloud') });
+    b.addEventListener('click', async () => { if (await openConsent()) ask(query); });
+    actions.push(b);
+  }
+  return actions.length ? el('div', { className: 'banner-actions' }, ...actions) : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -193,6 +249,7 @@ function openConsent() {
   });
 }
 
+$('st-get').addEventListener('click', getOnDeviceModel);
 $('st-cloud').addEventListener('click', async () => {
   if (!isReady()) return;
   if (state.consent.granted) state.consent.revoke(); // revoking needs no confirmation and applies to the next request
@@ -235,6 +292,7 @@ $('lang').addEventListener('change', (e) => {
   applyLanguage();
 });
 addEventListener('online', refreshStatus);
+setInterval(() => { if (!document.hidden) refreshStatus(); }, 15000);
 addEventListener('offline', refreshStatus);
 
 // ---------------------------------------------------------------------------

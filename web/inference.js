@@ -84,10 +84,16 @@ function modelFor(mode) {
 }
 
 /** Chrome's own view of the on-device model: 'available' | 'downloadable' | 'downloading' | 'unavailable' | 'no-api'. */
+// Chrome's availability() can take a long time on a fresh profile; never let a status check block an answer.
+const AVAILABILITY_TIMEOUT_MS = 3000;
+// A model call that hangs must not leave the person staring at a spinner: give up and show verified cards.
+const GENERATE_TIMEOUT_MS = 60000;
+
 export async function onDeviceAvailability() {
   if (typeof self.LanguageModel === 'undefined') return 'no-api';
   try {
-    return await self.LanguageModel.availability(ON_DEVICE_CREATE_OPTIONS);
+    const timeout = new Promise((resolve) => setTimeout(() => resolve('unknown'), AVAILABILITY_TIMEOUT_MS));
+    return await Promise.race([self.LanguageModel.availability(ON_DEVICE_CREATE_OPTIONS), timeout]);
   } catch (e) {
     console.warn('LanguageModel.availability failed', e);
     return 'unavailable';
@@ -158,7 +164,11 @@ export function makeInferenceAdapter(getConsent) {
       const online = navigator.onLine;
       if (!online && mode === Mode.ONLY_IN_CLOUD) throw new InferenceError('OFFLINE', 'offline');
       try {
-        const r = await generate(prompt, mode);
+        let timer;
+        const timeout = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new InferenceError('TIMEOUT', `no reply in ${GENERATE_TIMEOUT_MS / 1000} s`)), GENERATE_TIMEOUT_MS);
+        });
+        const r = await Promise.race([generate(prompt, mode), timeout]).finally(() => clearTimeout(timer));
         return { ...r, fallbackReason: fallbackReason(mode, r.route, lastOnDeviceStatus) };
       } catch (e) {
         const onDeviceReady = lastOnDeviceStatus === 'available';

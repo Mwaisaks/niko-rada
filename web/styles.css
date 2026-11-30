@@ -126,3 +126,6 @@ dialog.sheet h2 { margin: 0 0 8px; font-size: 1.2rem; }
 dialog.sheet ul { padding-left: 20px; margin: 0 0 16px; color: var(--text-2); }
 dialog.sheet li { margin: 6px 0; }
 .sheet-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.chip.get { border-color: var(--primary); color: var(--primary); font-weight: 650; }
+.banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.banner-note { margin: 8px 0 0; color: var(--safe); font-weight: 600; }
