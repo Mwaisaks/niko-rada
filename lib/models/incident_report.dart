@@ -60,6 +60,11 @@ class IncidentReport {
     'sent': sent,
   };
 
+  /// Saved as written: no field was filled in, so only the person's own words can be shown.
+  bool get isUnstructured =>
+      rawInput.isNotEmpty &&
+      [who, what, where, when, details, witnesses].every((v) => v == 'unknown');
+
   /// Human-readable summary for display.
   String get summary => 'What: $what\nWhere: $where\nWhen: $when';
 }
