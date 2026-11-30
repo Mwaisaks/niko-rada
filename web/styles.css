@@ -113,3 +113,16 @@ details.source summary { cursor: pointer; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
 .foot { color: var(--dim); font-size: .8rem; padding-bottom: 32px; margin-top: 24px; }
+
+/* Cloud consent: switch chip + sheet */
+.chip.switch { cursor: pointer; font: inherit; font-size: .82rem; }
+.chip.switch:hover, .chip.switch:focus-visible { border-color: var(--primary); outline: none; }
+.banner-actions { margin-top: 8px; }
+.btn.small { padding: 8px 12px; font-size: .9rem; }
+dialog.sheet { max-width: 520px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); color: var(--text); padding: 20px; }
+dialog.sheet::backdrop { background: rgb(0 0 0 / .6); }
+dialog.sheet h2 { margin: 0 0 8px; font-size: 1.2rem; }
+dialog.sheet ul { padding-left: 20px; margin: 0 0 16px; color: var(--text-2); }
+dialog.sheet li { margin: 6px 0; }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }

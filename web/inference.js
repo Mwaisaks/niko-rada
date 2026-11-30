@@ -115,6 +115,21 @@ export async function generate(prompt, mode) {
   };
 }
 
+/** Loads web/firebase-config.js and explains exactly what is wrong if it can't be used. */
+export async function loadFirebaseConfig() {
+  let mod;
+  try {
+    mod = await import('./firebase-config.js');
+  } catch (e) {
+    throw new Error('web/firebase-config.js not found or has a syntax error (copy firebase-config.example.js). ' + e.message);
+  }
+  const c = mod.firebaseConfig;
+  if (!c) throw new Error("web/firebase-config.js must say 'export const firebaseConfig = { ... }' (the 'export' is required)");
+  const missing = ['apiKey', 'projectId', 'appId'].filter((k) => !c[k] || String(c[k]).includes('<'));
+  if (missing.length) throw new Error(`web/firebase-config.js is missing values for: ${missing.join(', ')}`);
+  return c;
+}
+
 export function isReady() {
   return ai !== null;
 }

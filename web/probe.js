@@ -1,4 +1,4 @@
-import { init, onDeviceAvailability, downloadOnDeviceModel, generate } from './inference.js';
+import { init, loadFirebaseConfig, onDeviceAvailability, downloadOnDeviceModel, generate } from './inference.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,13 +13,12 @@ let ready = false;
 
 async function loadConfig() {
   try {
-    const { firebaseConfig } = await import('./firebase-config.js');
+    const firebaseConfig = await loadFirebaseConfig();
     init(firebaseConfig);
     ready = true;
     $('fb').textContent = `initialised (project ${firebaseConfig.projectId})`;
   } catch (e) {
-    $('fb').innerHTML =
-      '<span class="err">not set up: copy firebase-config.example.js to firebase-config.js and fill it in</span>';
+    $('fb').replaceChildren(Object.assign(document.createElement('span'), { className: 'err', textContent: `not set up: ${e.message}` }));
     console.error(e);
   }
 }

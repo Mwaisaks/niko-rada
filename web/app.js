@@ -1,9 +1,10 @@
 // UI wiring and state. No model calls here: the Ask flow reaches the model only through the adapter from
 // inference.js. All model and card text is rendered with textContent (never innerHTML).
 
-import { init, makeInferenceAdapter, onDeviceAvailability, isReady } from './inference.js';
+import { init, loadFirebaseConfig, makeInferenceAdapter, onDeviceAvailability, isReady } from './inference.js';
 import { Rag, cardTitle, cardContent } from './rag.js';
-import { AnswerFlow, Text } from './flow.js';
+import { AnswerFlow, Text, LimitedReason } from './flow.js';
+import { ConsentStore, ConsentText } from './consent.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -41,7 +42,7 @@ UI.sheng = { ...UI.sw, tagline: 'Safety msaidizi — verified guidance, hata bil
 
 const state = {
   lang: 'en',
-  consent: false, // cloud consent: off by default (consent sheet comes in a later task)
+  consent: new ConsentStore(), // cloud consent: off by default, revocable, read on every model call
   rag: null,
   flow: null,
 };
@@ -59,6 +60,13 @@ async function refreshStatus() {
   net.className = `chip ${online ? 'ok' : 'warn'}`;
   net.textContent = online ? t('online') : t('offline');
 
+  const cloud = $('st-cloud');
+  const on = state.consent.granted;
+  cloud.className = `chip switch ${on ? 'ok' : ''}`;
+  cloud.setAttribute('aria-pressed', String(on));
+  cloud.textContent = !isReady() ? 'AI not set up' : on ? 'Cloud AI: on' : 'Cloud AI: off';
+  cloud.title = on ? 'Cloud AI is allowed. Click to turn it off.' : 'Cloud AI is off. Click to review and allow it.';
+
   const dev = $('st-device');
   const s = await onDeviceAvailability();
   const label = {
@@ -67,10 +75,6 @@ async function refreshStatus() {
   }[s] ?? `On-device AI: ${s}`;
   dev.className = `chip ${s === 'available' ? 'ok' : 'warn'}`;
   dev.textContent = label;
-
-  const cloud = $('st-cloud');
-  cloud.className = `chip ${state.consent ? 'ok' : ''}`;
-  cloud.textContent = !isReady() ? 'AI not set up' : state.consent ? 'Cloud AI: allowed' : 'Cloud AI: off';
 }
 
 // ---------------------------------------------------------------------------
@@ -151,10 +155,49 @@ function render(query, out) {
   }
   // limited: verified cards verbatim, no generated text
   const main = el('div', { className: 'card' }, echo,
-    el('div', { className: 'banner', textContent: Text.limitedBanner(out.reason, state.lang) }),
+    el('div', { className: 'banner' }, Text.limitedBanner(out.reason, state.lang),
+      out.reason === LimitedReason.noConsent && isReady() ? allowButton(query) : null),
     ...out.cards.map((c, i) => sourceBlock(c, i === 0)), routeLine({ route: null }));
   box.replaceChildren(main, contactsCard(out.contacts));
 }
+
+function allowButton(query) {
+  const b = el('button', { className: 'btn small', type: 'button',
+    textContent: state.lang === 'en' ? 'Review and allow cloud AI' : 'Kagua na ruhusu AI ya mtandaoni' });
+  b.addEventListener('click', async () => {
+    if (await openConsent()) ask(query);
+  });
+  return el('div', { className: 'banner-actions' }, b);
+}
+
+// ---------------------------------------------------------------------------
+// Consent sheet
+// ---------------------------------------------------------------------------
+/** Shows the consent sheet; resolves true if the user allowed cloud AI. Default action is "Not now". */
+function openConsent() {
+  const d = $('consent');
+  const tx = ConsentText[state.lang === 'en' ? 'en' : 'sw'];
+  $('consent-title').textContent = tx.title;
+  $('consent-points').replaceChildren(...tx.points.map((p) => el('li', { textContent: p })));
+  $('consent-allow').textContent = tx.allow;
+  $('consent-decline').textContent = tx.decline;
+  return new Promise((resolve) => {
+    d.returnValue = 'decline';
+    d.addEventListener('close', () => {
+      const allowed = d.returnValue === 'allow';
+      if (allowed) state.consent.grant();
+      resolve(allowed);
+    }, { once: true });
+    d.showModal();
+    $('consent-decline').focus();
+  });
+}
+
+$('st-cloud').addEventListener('click', async () => {
+  if (!isReady()) return;
+  if (state.consent.granted) state.consent.revoke(); // revoking needs no confirmation and applies to the next request
+  else await openConsent();
+});
 
 function contactsCard(contacts) {
   return el('div', { className: 'card' }, el('h3', { textContent: t('contacts') }),
@@ -201,12 +244,12 @@ async function start() {
   const res = await fetch('corpus/cards.jsonl');
   state.rag = new Rag(await res.text());
   try {
-    const { firebaseConfig } = await import('./firebase-config.js');
-    init(firebaseConfig);
+    init(await loadFirebaseConfig());
   } catch (e) {
     console.warn('[NikoRada] Firebase not set up; the app runs with verified cards only.', e);
   }
-  state.flow = new AnswerFlow(makeInferenceAdapter(() => state.consent), state.rag);
+  state.flow = new AnswerFlow(makeInferenceAdapter(() => state.consent.granted), state.rag);
+  state.consent.onChange(refreshStatus);
   applyLanguage();
 }
 

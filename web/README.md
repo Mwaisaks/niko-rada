@@ -1,45 +1,82 @@
-# Niko Rada web companion (work in progress, branch `feat/web-companion`)
+# Niko Rada web companion
 
-Plain JavaScript, no build step. Firebase AI Logic JS SDK **13.4.0** loaded as ES modules from gstatic. All model calls
-go through [`inference.js`](inference.js), using hybrid inference: Chrome's built-in on-device model or Gemini in the
-cloud. Plan: [`docs/WEB_COMPANION_PLAN.md`](../docs/WEB_COMPANION_PLAN.md).
+The same safety agent as the Android app, in desktop Chrome: an out-of-corpus gate, answers only from 41 verified
+cards, numbered steps with citations, and a badge on every answer saying whether it ran **on device** (Chrome's
+built-in model) or in the **cloud** (Gemini). The AI runs through **Firebase AI Logic hybrid inference** (JS SDK
+13.4.0). Cloud use is off until you allow it.
 
-## One-time setup (owner)
+Plain JavaScript, no build step, no npm install: the Firebase SDK loads as ES modules from Google's CDN. Not hosted:
+run it locally (below). The demo video shows the on-device route with Wi-Fi off.
 
-1. **Register a web app** in the same Firebase project as the Android app:
-   Firebase console → **Project settings → General → Your apps → Add app → Web** (`</>`). Nickname e.g.
-   "Niko Rada web". Don't tick Hosting. Copy the `firebaseConfig` object it shows.
-2. `cp web/firebase-config.example.js web/firebase-config.js` and paste the values in. The real file is gitignored.
-3. **App Check for the web app (localhost):** Firebase console → **Security → App Check → Apps** → the web app →
-   open its **⋮ menu → Manage debug tokens**. If the console asks you to register a provider first, register
-   **reCAPTCHA Enterprise** (on localhost the page uses debug mode, so that key isn't used yet). Then:
-   - Start the page (below), open DevTools → Console, and copy the line
-     `Firebase App Check debug token: …`.
-   - App Check → Apps → web app → **⋮ → Manage debug tokens → Add debug token**, paste it, save.
-   - The token stays in this browser's storage. **Never paste it into a file or a commit.**
-   - Only the cloud route needs App Check. The on-device gate test (below) works without it.
-4. Chrome: `chrome://flags` → "Gemma 4 for Built-in AI" / Prompt API flags as in
-   [`docs/CHROME_PROMPT_API_TEST.md`](../docs/CHROME_PROMPT_API_TEST.md); the model is already downloaded on your laptop.
+| File | Role |
+|---|---|
+| [`inference.js`](inference.js) | **The only code that calls a model**: Firebase + App Check setup, `getGenerativeModel` with a hybrid `mode`, `inferenceSource` on every reply, on-device model download |
+| [`routing.js`](routing.js) | Which mode the app may ask for, given cloud consent (same table as the Android app) |
+| [`flow.js`](flow.js) | Gate → route check → one Guide call → strict validation; otherwise verified cards (limited mode) |
+| [`rag.js`](rag.js), [`agent.js`](agent.js) | Retrieval/gate and the Guide prompt and validator, ported from the Dart app |
+| [`consent.js`](consent.js) | Cloud consent: off by default, versioned, revocable |
+| [`corpus/cards.jsonl`](corpus/cards.jsonl) | Byte-for-byte copy of `assets/corpus/cards.jsonl` (`tool/sync_web_corpus.sh`) |
 
-## Run locally
+## Build from source (judges)
 
+You need **your own Firebase project** (free Spark plan is enough). The repo contains no Firebase config or keys.
+
+### 1. Firebase project and web config (≈ 5 min)
+1. https://console.firebase.google.com → **Add project** (Analytics not needed).
+2. **Build → AI Logic → Get started → Gemini Developer API** (no billing account needed for the free tier).
+3. **Project settings (gear) → General → Your apps → Add app → Web (`</>`)**. Any nickname; don't tick Hosting.
+   The console then shows a `firebaseConfig` object. You can find it again later under the same app →
+   **SDK setup and configuration → Config**.
+4. In the repo: `cp web/firebase-config.example.js web/firebase-config.js` (gitignored) and paste the values.
+   **Format rules** (the page tells you if one is broken):
+   - keep `export const firebaseConfig = { ... };` — the word **`export`** is required;
+   - paste only the values: no `import` lines and no `initializeApp()` / `getAnalytics()` calls from the console
+     snippet; `measurementId` may stay (it's ignored);
+   - leave `recaptchaEnterpriseSiteKey: ''` empty for localhost.
+   - You do **not** need `npm install firebase` (the snippet the console suggests); the page loads the SDK from the CDN.
+
+### 2. App Check debug token (only for the cloud route, ≈ 3 min)
+Firebase AI Logic rejects cloud requests without App Check. On `localhost` the page uses App Check **debug mode**:
+1. Start the page (step 3) and open DevTools → Console. Copy the value after `Firebase App Check debug token:`.
+2. Firebase console → **Security → App Check → Apps** → your web app → **⋮ → Manage debug tokens → Add debug token**,
+   paste, save. (If the console asks you to register a provider first, register reCAPTCHA Enterprise; on localhost
+   it isn't used.)
+3. The token stays in that browser profile. Don't commit it or paste it into any file.
+
+The on-device route does not need App Check.
+
+### 3. Run
 ```bash
-cd web && python3 -m http.server 8080 --bind 127.0.0.1
+cd web
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
+Open **http://localhost:8080** in Chrome. Use `localhost` (not `127.0.0.1`), so App Check debug mode switches on.
 
-Open **http://localhost:8080/probe.html** in Chrome (`localhost` counts as a secure context; use `localhost`, not
-`127.0.0.1`, so App Check debug mode switches on).
+### 4. On-device inference (optional, needs a capable machine)
+Chrome's built-in model runs on desktop Chrome (Linux, macOS 13+, Windows 10+) with about 22 GB free disk and either a
+GPU with more than 4 GB VRAM or 16 GB RAM and 4+ CPU cores.
+1. `chrome://flags` → search **"Gemma 4"** and **"prompt api"**; enable the built-in AI / Prompt API flags; relaunch.
+2. The status strip shows **On-device AI: not downloaded** → open `probe.html` and click **Get the on-device model**
+   (a click is required), or wait for Chrome to download it. `chrome://on-device-internals` shows progress.
+3. When the strip says **On-device AI ready**, English answers run on-device, even with Wi-Fi off once the page is
+   loaded. Kiswahili/Sheng answers use the cloud (with consent), or show the verified Kiswahili cards.
 
-## Task 1 gate test: on-device reply with Wi-Fi off
+### What you'll see without any setup
+With no `firebase-config.js` the page still opens: the gate, panic buttons and verified cards work, and the strip says
+**AI not set up**.
 
-1. Open `probe.html` **while online** (the SDK modules load from gstatic and stay in memory).
-2. Check: **Firebase** says "initialised", **Chrome model** says `available`. If `downloadable`, click
-   **Get the on-device model** and wait.
-3. **Turn Wi-Fi off** (and unplug Ethernet). **Network** should say `OFFLINE` (click Refresh status).
-4. Mode **ONLY_ON_DEVICE**, click **Run**.
-5. **Pass** = a green **ON DEVICE** badge, `inferenceSource=on_device`, network `OFFLINE`, and a one-line reply.
-   Don't reload the page while offline (the SDK would fail to load).
-6. Send me: the badge, the meta line and the reply text (or a screenshot), plus any red error text.
+## Tests
+```bash
+tool/sync_web_corpus.sh            # only after a corpus change
+node --test 'web/test/*.test.mjs'  # Node 20+, no dependencies
+flutter test test/gate_parity_test.dart test/agent_parity_test.dart   # Dart side of the shared fixtures
+```
+The shared fixtures (`test/fixtures/gate_parity.json`, `agent_parity.json`) were generated from the Dart code; both
+implementations must make the same gate decisions, rankings, prompts and validator verdicts.
 
-Optional, back online: mode **PREFER_ON_DEVICE** should still answer on-device; **ONLY_IN_CLOUD** needs the App
-Check debug token registered and shows a blue **CLOUD** badge.
+## On-device gate test (owner, Wi-Fi off)
+1. Open **http://localhost:8080/probe.html** while online; **Firebase** must say "initialised" and **Chrome model**
+   `available`.
+2. Turn Wi-Fi off, click **Refresh status** (OFFLINE), mode **ONLY_ON_DEVICE**, **Run**.
+3. Pass = green **ON DEVICE** badge, `inferenceSource=on_device`, network OFFLINE, a one-line reply. Don't reload while
+   offline.
