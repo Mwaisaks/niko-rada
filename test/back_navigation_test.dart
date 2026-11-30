@@ -41,6 +41,9 @@ void main() {
       .lastOrNull;
 
   Future<void> pumpApp(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(411, 914); // phone-sized, like the A16
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final fake = FakeInferenceService(const [],
         available: const InferenceAvailability(
             online: true, onDeviceReady: false, onDeviceStatus: 'UNAVAILABLE', cloudConsent: false));
