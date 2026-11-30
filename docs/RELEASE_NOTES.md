@@ -27,7 +27,7 @@ Integrity and a non-debuggable build.
 No account is needed. Questions go to Gemini in the cloud only after you allow it, and you can revoke that in Settings.
 
 ### Verify the download
-- SHA-256: `<FILL IN AFTER THE REBUILD>` (the earlier `a1138094…d274` APK is out of date)
-- Signer: `CN=Niko Rada`, certificate SHA-1 `aba6a3639158e990c356437aa8f12b375a25ae14` (check again after the rebuild)
+- SHA-256: `1aff9b69bfc023b3a5416a87a34c27b841305067034f6c3b8be6afa1e0cd0303`
+- Signer: `CN=Niko Rada`, certificate SHA-1 `aba6a3639158e990c356437aa8f12b375a25ae14`
 
 Guidance only, not a guarantee. Not legal or medical advice. Source: this repository at this tag (Apache-2.0).

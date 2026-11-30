@@ -115,7 +115,7 @@ Check, Gemini, Chrome Prompt API, JavaScript.
 
 ## C. What was built during the submission window
 
-Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 67 commits
+Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 68 commits
 (excluding merges), `git diff --stat c745a39..HEAD`: 124 files changed. The app has no public usage.
 
 **Before the window:** a Flutter app that ran Gemma 4 E2B through `flutter_gemma` (a ~2.6 GB model download), with
@@ -124,7 +124,7 @@ existed.
 
 **Built during the window:**
 1. **New AI layer on Firebase AI Logic hybrid inference** (Android): Kotlin plugin over `firebase-ai` +
-   `firebase-ai-ondevice`, MethodChannel, Dart `InferenceService`; App Check. All Gemma code removed; release APK 19 MB.
+   `firebase-ai-ondevice`, MethodChannel, Dart `InferenceService`; App Check. All Gemma code removed; release APK about 20 MB.
 2. **Agent loop:** Triage and Branch (previously only in a notebook); Guide rebuilt as a single-turn call with strict
    output validation.
 3. **Hybrid UX:** cloud consent (default off, revocable), route strip and per-answer route badge with fallback reason,
@@ -163,12 +163,10 @@ The demo video shows the on-device route in desktop Chrome, not on a phone.
 ## E. Before you publish the GitHub release
 
 Ready:
-- [ ] **REBUILD NEEDED.** The app code changed after the 07:56 APK was built. That APK (SHA-256 `a1138094…d274`) and
-      its copy `build/release/niko-rada-judge.apk` are **out of date: don't publish them**. The earlier claim that the
-      app source hadn't changed since `9845a74` no longer holds.
-- [ ] After the owner rebuilds: check the signer again (the old APK had `CN=Niko Rada`, SHA-1
-      `aba6a3639158e990c356437aa8f12b375a25ae14`), check it's debuggable, note the size, replace
-      `build/release/niko-rada-judge.apk`, and put the new SHA-256 here and in `docs/RELEASE_NOTES.md`.
+- [x] APK rebuilt 30 Nov, 18:20, after the last app change: `build/release/niko-rada-judge.apk`, 19,853,955 bytes, SHA-256
+      `1aff9b69bfc023b3a5416a87a34c27b841305067034f6c3b8be6afa1e0cd0303`.
+- [x] Checked on that file: signer `CN=Niko Rada`, SHA-1 `aba6a3639158e990c356437aa8f12b375a25ae14`; debuggable; backup
+      off; App Check debug token included. No phone test recorded yet.
 - [x] Release notes with the debug-token warning: `docs/RELEASE_NOTES.md`.
 
 Owner, before saying "publish":
