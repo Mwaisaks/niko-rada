@@ -58,3 +58,6 @@ key.properties
 local.properties
 # App Check debug tokens, if written to a file locally
 *appcheck*debug*token*
+
+# Web companion: real Firebase web config stays out of git (public client config, but owner approves first)
+web/firebase-config.js

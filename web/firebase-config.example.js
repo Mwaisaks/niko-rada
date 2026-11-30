@@ -1,0 +1,14 @@
+// Copy to firebase-config.js (gitignored) and fill in from:
+// Firebase console → Project settings → General → Your apps → Web app → SDK setup and configuration → Config.
+// These are public client identifiers, not secrets, but this repo keeps the real file out of git until the owner
+// approves publishing it. NEVER put an App Check debug token, a password or a service-account key here.
+export const firebaseConfig = {
+  apiKey: '<web-api-key>',
+  authDomain: '<project-id>.firebaseapp.com',
+  projectId: '<project-id>',
+  storageBucket: '<project-id>.firebasestorage.app',
+  messagingSenderId: '<sender-id>',
+  appId: '<web-app-id>',
+  // Only for the hosted version (App Check with reCAPTCHA Enterprise). Leave empty for localhost.
+  recaptchaEnterpriseSiteKey: '',
+};

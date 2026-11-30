@@ -1,0 +1,114 @@
+// Niko Rada web companion: the ONLY module that calls a model.
+// Firebase AI Logic (JS SDK 13.4.0, loaded as ES modules from gstatic) with hybrid inference:
+// Chrome's built-in model on-device (Prompt API / LanguageModel) or Gemini in the cloud. The SDK does the routing;
+// this module only chooses the mode it is allowed to ask for and reports the route it got.
+//
+// API names below were checked against the 13.4.0 bundle on 30 Nov 2026 (exports: getAI, getGenerativeModel,
+// GoogleAIBackend, InferenceMode, InferenceSource; getGenerativeModel(ai, {mode, inCloudParams, onDeviceParams});
+// response.inferenceSource; model.initializeDeviceModel(progress => fraction 0..1)).
+
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {
+  initializeAppCheck,
+  CustomProvider,
+  ReCaptchaEnterpriseProvider,
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js';
+import {
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend,
+  InferenceMode,
+  InferenceSource,
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
+
+export { InferenceMode, InferenceSource };
+
+export const CLOUD_MODEL = 'gemini-3.5-flash-lite'; // same default as the Android app
+const MAX_OUTPUT_TOKENS = 256;
+
+// English only on-device (Chrome validates en, ja, es, de, fr; Kiswahili is shown from verified cards instead).
+const ON_DEVICE_CREATE_OPTIONS = {
+  expectedInputs: [{ type: 'text', languages: ['en'] }],
+  expectedOutputs: [{ type: 'text', languages: ['en'] }],
+};
+
+let ai = null;
+const models = new Map(); // one GenerativeModel per mode
+
+function isLocalhost() {
+  return location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+}
+
+/**
+ * Initialise Firebase, App Check and AI Logic.
+ * App Check on localhost: debug mode. The SDK prints a debug token in the DevTools console once; the owner registers
+ * it in the Firebase console. The token lives only in this browser's storage and is never written into a file.
+ * Hosted: reCAPTCHA Enterprise with the site key from firebase-config.js.
+ */
+export function init(config) {
+  const { recaptchaEnterpriseSiteKey, ...firebaseOptions } = config;
+  const app = initializeApp(firebaseOptions);
+  if (isLocalhost()) {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    // In debug mode the provider is bypassed; a no-op provider avoids loading reCAPTCHA on localhost.
+    initializeAppCheck(app, {
+      provider: new CustomProvider({ getToken: () => Promise.reject(new Error('debug mode only')) }),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } else if (recaptchaEnterpriseSiteKey) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(recaptchaEnterpriseSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } else {
+    console.warn('No App Check provider configured: cloud calls will be rejected (403).');
+  }
+  ai = getAI(app, { backend: new GoogleAIBackend() });
+}
+
+function modelFor(mode) {
+  if (!ai) throw new Error('init() not called');
+  if (!models.has(mode)) {
+    models.set(
+      mode,
+      getGenerativeModel(ai, {
+        mode,
+        inCloudParams: { model: CLOUD_MODEL, generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS } },
+        onDeviceParams: { createOptions: ON_DEVICE_CREATE_OPTIONS },
+      }),
+    );
+  }
+  return models.get(mode);
+}
+
+/** Chrome's own view of the on-device model: 'available' | 'downloadable' | 'downloading' | 'unavailable' | 'no-api'. */
+export async function onDeviceAvailability() {
+  if (typeof self.LanguageModel === 'undefined') return 'no-api';
+  try {
+    return await self.LanguageModel.availability(ON_DEVICE_CREATE_OPTIONS);
+  } catch (e) {
+    console.warn('LanguageModel.availability failed', e);
+    return 'unavailable';
+  }
+}
+
+/** Starts the on-device model download. Must be called from a user gesture (click). */
+export async function downloadOnDeviceModel(onProgress) {
+  await modelFor(InferenceMode.ONLY_ON_DEVICE).initializeDeviceModel((fraction) => onProgress?.(fraction));
+}
+
+/**
+ * One single-turn generation. Returns {text, route: 'on_device'|'in_cloud', mode, latencyMs}.
+ * Throws the SDK's AIError on failure (callers map it to limited mode).
+ */
+export async function generate(prompt, mode) {
+  const t0 = performance.now();
+  const result = await modelFor(mode).generateContent(prompt);
+  const response = result.response;
+  return {
+    text: response.text(),
+    route: response.inferenceSource, // InferenceSource.ON_DEVICE ('on_device') or IN_CLOUD ('in_cloud')
+    mode,
+    latencyMs: Math.round(performance.now() - t0),
+  };
+}
