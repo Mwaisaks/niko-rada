@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Niko Rada: verified safety guidance for Kenya, answered on-device when it can.">
+  <title>Niko Rada</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Niko Rada</h1>
+    <p id="tagline">Safety companion — verified guidance, even offline</p>
+  </div>
+  <label class="lang">
+    <span class="sr-only">Language</span>
+    <select id="lang">
+      <option value="en">English</option>
+      <option value="sw">Kiswahili</option>
+      <option value="sheng">Sheng</option>
+    </select>
+  </label>
+</header>
+
+<div id="status" class="status" role="status" aria-live="polite">
+  <span id="st-net" class="chip">…</span>
+  <span id="st-device" class="chip">…</span>
+  <button id="st-get" class="chip switch get" type="button" hidden>Get the on-device model</button>
+  <button id="st-cloud" class="chip switch" type="button" aria-pressed="false">…</button>
+</div>
+
+<div class="emergency">
+  <span id="em-label">Emergency</span>
+  <a class="call" href="tel:999">999</a>
+  <a class="call" href="tel:112">112</a>
+</div>
+
+<main>
+  <section aria-labelledby="panic-title">
+    <h2 id="panic-title" class="section-title">What's happening:</h2>
+    <div id="panic" class="panic-grid"></div>
+  </section>
+
+  <form id="ask" class="ask" autocomplete="off">
+    <label for="q" class="section-title" id="ask-label">Or describe it</label>
+    <div class="ask-row">
+      <input id="q" name="q" type="text" maxlength="600" placeholder="e.g. tear gas near me, my eyes are burning" required>
+      <button type="submit" id="ask-btn">Ask</button>
+    </div>
+  </form>
+
+  <section id="answer" class="answer" aria-live="polite"></section>
+</main>
+
+<footer class="foot">
+  <p id="disclaimer">Guidance only, not a guarantee. Not legal or medical advice.</p>
+  <p>Answers come only from verified cards (ICRC, EFF, Kenya Red Cross, KHRC, LSK, IMLU, Amnesty Kenya, KNCHR,
+    Missing Voices). AI through Firebase AI Logic hybrid inference.</p>
+</footer>
+
+<dialog id="consent" class="sheet" aria-labelledby="consent-title">
+  <form method="dialog">
+    <h2 id="consent-title">Allow cloud AI?</h2>
+    <ul id="consent-points"></ul>
+    <div class="sheet-actions">
+      <button id="consent-decline" class="btn ghost" value="decline">Not now</button>
+      <button id="consent-allow" class="btn" value="allow">Allow</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

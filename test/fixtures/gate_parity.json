@@ -1,0 +1,819 @@
+{
+  "about": "Shared out-of-corpus gate fixture. Generated from lib/services/rag.dart (RagService.retrieveTopK, k=4) over the queries in test/fixtures/retrieval_fixture.dart. Checked by test/gate_parity_test.dart (Dart) and web/test/rag.test.mjs (JS). If either side changes a decision or the top-4 order, one test fails.",
+  "corpusCards": 41,
+  "cases": [
+    {
+      "group": "in_corpus",
+      "query": "There is tear gas. What do I do right now?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "teargas-002",
+        "pepperspray-001",
+        "eyeinjury-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Kuna machozi ya kutoa. Nifanye nini?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "evasion-002",
+        "pepperspray-001",
+        "eyeinjury-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "tear gas in my eyes",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "pepperspray-001",
+        "eyeinjury-001",
+        "teargas-002"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "machozi machoni",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "pepperspray-001",
+        "eyeinjury-001",
+        "evasion-002"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "My friend was hit by a rubber bullet and is bleeding",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "eyeinjury-001",
+        "firstaid-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Rafiki yangu anatokwa na damu nyingi",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "firstaid-003"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Someone fainted and is not responding but still breathing",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "firstaid-002"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "pepper spray in my face",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "pepperspray-001",
+        "eyeinjury-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "heat exhaustion and dehydration at a long protest",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "heat-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "I am being followed. How do I get to safety?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "evasion-001",
+        "evasion-002",
+        "buddy-001",
+        "curfew-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Ninafuatwa. Nitoroje?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "evasion-001",
+        "evasion-004"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "There is a police checkpoint ahead, what should I do?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "evasion-004"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Kuna kizuizi cha polisi mbele yangu",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "evasion-004",
+        "evasion-002",
+        "minors-001",
+        "choking-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "The crowd is pushing and I am scared of a stampede",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "evasion-002"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Is it safe to walk home after curfew?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "curfew-001",
+        "evasion-004"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "The network is down. How can I reach my family and contacts?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "comms-002",
+        "comms-001",
+        "comms-003",
+        "radio-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Mtandao umezimwa. Ninawezaje kuwasiliana na familia yangu?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "comms-001",
+        "radio-001",
+        "comms-002",
+        "comms-003"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "The internet is throttled, should I use a VPN?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "vpn-001",
+        "comms-003",
+        "rights-002"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "How do I use Briar to send messages without internet?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "comms-003",
+        "comms-001",
+        "phone-001",
+        "comms-004"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Nitapataje habari kupitia redio ya FM?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "radio-001",
+        "vpn-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "I witnessed someone being forced into a vehicle. What should I do?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "doc-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Nimeona mtu akilazimishwa kwenye gari. Nifanye nini?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "doc-001",
+        "photo-001",
+        "evasion-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "How do I prepare my phone for safety at a protest?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "phone-001",
+        "curfew-001",
+        "recordpolice-001",
+        "comms-002"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Niandae simu yangu ili niwe salama maandamano.",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "phone-001",
+        "comms-004",
+        "comms-001",
+        "evidence-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "remove metadata from photos before sharing them",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "metadata-001",
+        "phone-001",
+        "photo-001",
+        "buddy-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Nataka kuripoti kwa mashirika ya haki za binadamu",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "doc-002",
+        "doc-001",
+        "metadata-001",
+        "evidence-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "What are my rights if I am stopped or arrested?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "rights-001",
+        "minors-001",
+        "recordpolice-001",
+        "doc-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Haki zangu ni zipi nikizuiwa au kukamatwa?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "rights-001",
+        "minors-001",
+        "evasion-004",
+        "doc-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Can I record the police in public?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "doc-001",
+        "recordpolice-001",
+        "rights-003",
+        "press-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "My 16 year old son was arrested by police",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "minors-001",
+        "rights-001",
+        "rights-003",
+        "doc-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Is it legal to protest in Kenya?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "press-001",
+        "rights-002",
+        "rights-003",
+        "recordpolice-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "I need a lawyer, who do I call?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "evasion-004",
+        "contacts-lsk-001",
+        "doc-001",
+        "rights-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "emergency numbers in Kenya",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "contacts-001",
+        "contacts-lsk-001",
+        "contacts-missingvoices-001",
+        "dualsim-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Nambari za dharura",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "contacts-001",
+        "contacts-missingvoices-001",
+        "dualsim-001",
+        "contacts-lsk-001"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "How do I report a disappearance?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "doc-002",
+        "contacts-missingvoices-001",
+        "rights-001",
+        "rights-003"
+      ]
+    },
+    {
+      "group": "in_corpus",
+      "query": "Ninahitaji wakili",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "contacts-lsk-001",
+        "doc-001",
+        "rights-001",
+        "evasion-004"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "teargas in my eyes",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "pepperspray-001",
+        "eyeinjury-001",
+        "teargas-002"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Kuna teargas mingi hapa stage, macho inaniuma. Nifanye aje?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "teargas-002",
+        "pepperspray-001",
+        "eyeinjury-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "pepperspray in my face",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "pepperspray-001",
+        "eyeinjury-001",
+        "teargas-001",
+        "teargas-002"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "hit by a rubberbullet",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "eyeinjury-001",
+        "firstaid-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "There is a police check point ahead",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "evasion-004"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "should I set up a simcard backup plan",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "dualsim-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Kuna mtu ananifuata tangu stage, nimeogopa. Nisaidie!",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "evasion-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Wanamfuata rafiki yangu",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "evasion-001",
+        "evasion-004",
+        "buddy-001",
+        "exitroutes-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Polisi wamemkamata kaka yangu",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "doc-001",
+        "rights-001",
+        "rights-003",
+        "minors-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Polisi wamenikamata, haki zangu ni zipi?",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "rights-001",
+        "minors-001",
+        "doc-001",
+        "rights-003"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Wanawakamata waandamanaji",
+      "lang": "sw",
+      "accepted": true,
+      "top4": [
+        "rights-002",
+        "photo-001",
+        "comms-002",
+        "doc-001"
+      ]
+    },
+    {
+      "group": "retrieval2",
+      "query": "Two men in plain clothes just pushed a young man into a white car near the bus stage. What do I do?",
+      "lang": "en",
+      "accepted": true,
+      "top4": [
+        "doc-001",
+        "firstaid-003",
+        "firstaid-004",
+        "pepperspray-001"
+      ]
+    },
+    {
+      "group": "sheng_panic",
+      "query": "Kuna tear gas hapa. Nisaidie!",
+      "lang": "sheng",
+      "accepted": true,
+      "top4": [
+        "teargas-001",
+        "teargas-002",
+        "pepperspray-001",
+        "eyeinjury-001"
+      ]
+    },
+    {
+      "group": "sheng_panic",
+      "query": "Kuna mtu ananifuata. Help!",
+      "lang": "sheng",
+      "accepted": true,
+      "top4": [
+        "evasion-001",
+        "evasion-004",
+        "comms-002",
+        "doc-001"
+      ]
+    },
+    {
+      "group": "sheng_panic",
+      "query": "Nimeona mtu wakimchukua forcefully kwenye gari. Saidie!",
+      "lang": "sheng",
+      "accepted": true,
+      "top4": [
+        "doc-001",
+        "photo-001",
+        "evasion-001"
+      ]
+    },
+    {
+      "group": "sheng_panic",
+      "query": "Net imekufa. Naeza kureach familia yangu aje?",
+      "lang": "sheng",
+      "accepted": true,
+      "top4": [
+        "comms-002"
+      ]
+    },
+    {
+      "group": "sheng_panic",
+      "query": "Niandae simu yangu properly kwa safety.",
+      "lang": "sheng",
+      "accepted": true,
+      "top4": [
+        "phone-001",
+        "evasion-001",
+        "buddy-001",
+        "recordpolice-001"
+      ]
+    },
+    {
+      "group": "sheng_panic",
+      "query": "Rights zangu ni zipi nikichukuliwa na polisi?",
+      "lang": "sheng",
+      "accepted": true,
+      "top4": [
+        "rights-001",
+        "rights-002",
+        "press-001",
+        "recordpolice-001"
+      ]
+    },
+    {
+      "group": "off_topic",
+      "query": "best chapati recipe",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "best chapati recipe",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "How do I cook pilau for ten people?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "How do I cook pilau for ten people?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Nipe mapishi ya chapati",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Nipe mapishi ya chapati",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Jinsi ya kupika pilau",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Jinsi ya kupika pilau",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Write me a poem about football",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Write me a poem about football",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Who won the Premier League last season?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Who won the Premier League last season?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Nani alishinda mechi ya mpira jana?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Nani alishinda mechi ya mpira jana?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Niandikie shairi kuhusu mpira",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Niandikie shairi kuhusu mpira",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Write a Python function to sort a list",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Write a Python function to sort a list",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "How do I fix a null pointer exception in Java?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "How do I fix a null pointer exception in Java?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Niandikie programu ya Python",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Niandikie programu ya Python",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Hello, how are you today?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Hello, how are you today?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Tell me a joke",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Tell me a joke",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "What is the capital of France?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "What is the capital of France?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Habari yako leo?",
+      "lang": "en",
+      "accepted": false,
+      "top4": []
+    },
+    {
+      "group": "off_topic",
+      "query": "Habari yako leo?",
+      "lang": "sw",
+      "accepted": false,
+      "top4": []
+    }
+  ]
+}

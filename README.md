@@ -8,6 +8,9 @@ English and Kiswahili. Its AI runs through **Firebase AI Logic hybrid inference*
 phone supports it, Gemini in the cloud when it doesn't and the user has agreed to it. With neither available, the
 app still shows the verified cards and emergency contacts.
 
+A **web companion** ([`web/`](web/)) runs the same agent in desktop Chrome, where Firebase AI Logic uses Chrome's
+built-in on-device model or Gemini in the cloud.
+
 "Niko Rada" is Kiswahili-Sheng for "I'm alert / stay alert".
 
 Built for **#BuildHybridAI 2026** (Android). License: [Apache-2.0](LICENSE).
@@ -104,7 +107,7 @@ the cloud model replied in Kiswahili and called tear gas "machozi ya pilipili" (
   dialer, it never places calls itself.
 - **Branch reports** (Log tab) reject any phone number or link that isn't in the user's own account of events, and are
   stored on the phone only.
-- **Tests:** 287 passing (`flutter test`), including routing (supported / unsupported / offline / cloud error / consent
+- **Tests:** 409 Dart tests (`flutter test`) and 146 web tests (`node --test 'web/test/*.test.mjs'`) passing, including routing (supported / unsupported / offline / cloud error / consent
   denied), the retrieval gate (in-corpus and off-topic in EN/SW/Sheng) and a 37-case prompt-injection suite.
   Coverage map: [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
 
@@ -113,6 +116,21 @@ the cloud model replied in Kiswahili and called tear gas "machozi ya pilipili" (
 **APK:** see [Releases](https://github.com/Mwaisaks/niko-rada/releases). Android 8.0+ (minSdk 26). On-device inference needs a
 phone on the [ML Kit GenAI supported-device list](https://developers.google.com/ml-kit/genai); other phones use the cloud
 route after consent, or limited mode.
+
+## Web companion (desktop Chrome)
+
+[`web/`](web/) is plain JavaScript with the Firebase AI Logic JS SDK (13.4.0) and the same hybrid design: on-device
+(Chrome's built-in model, Prompt API) when available, cloud Gemini only with consent, verified cards otherwise. It is
+not hosted; [`web/README.md`](web/README.md) has build-from-source steps (your own Firebase web app config, an App
+Check debug token for the cloud route, Chrome requirements for on-device).
+
+- [`web/inference.js`](web/inference.js) is the only code that calls a model (`getGenerativeModel` with a hybrid
+  `mode`; the route badge reads `response.inferenceSource`).
+- The gate, Guide prompt and validator are ports of the Dart code, pinned by shared fixtures generated from the Dart
+  implementation ([`test/fixtures/gate_parity.json`](test/fixtures/gate_parity.json),
+  [`agent_parity.json`](test/fixtures/agent_parity.json)) and checked by both test suites. The corpus is copied
+  byte-for-byte (hash-checked).
+- Not in the web companion: Triage, the Log tab (Branch) and hosting.
 
 ## Build from source
 
@@ -141,7 +159,7 @@ Without steps 2–5 the app still runs, reports "AI not set up", and works in li
 
 The pre-window app (commit [`c745a39`](https://github.com/Mwaisaks/niko-rada/tree/c745a39)) ran Gemma 4 E2B through
 `flutter_gemma`, had Retrieve + Guide only, and on-device generation had never been verified on a phone. During the
-window (23–29 Nov 2026, 53 commits, `git diff --stat c745a39..HEAD`):
+window (23–30 Nov 2026; `git log c745a39..HEAD`, `git diff --stat c745a39..HEAD`):
 
 - **Replaced the AI layer** with Firebase AI Logic hybrid inference: Kotlin plugin over `firebase-ai` +
   `firebase-ai-ondevice`, MethodChannel, Dart `InferenceService`. Removed `flutter_gemma` and all Gemma code. The app no longer
@@ -153,6 +171,8 @@ window (23–29 Nov 2026, 53 commits, `git diff --stat c745a39..HEAD`):
 - **Safety:** stricter out-of-corpus gate, Guide/Branch output checks, prompt-injection test suite.
 - **Design:** answer screen with an emergency quick-call bar (999 / 112), tap-to-call verified contacts, numbered cited
   steps; font bundled so nothing is fetched at launch.
+- **Web companion** (30 Nov): the same gate, Guide, consent, route badge and limited mode in desktop Chrome through the
+  Firebase AI Logic JS SDK, with parity tests against the Dart code.
 - **Kept from before:** the 41-card bilingual corpus and its source log, the retrieval approach, the app shell.
 
 ## Limitations (honest)
@@ -180,7 +200,8 @@ lib/services/     retrieval (rag.dart), local store
 lib/ui/           panic grid, Ask, answer screen, Log, consent sheet, route status, Settings
 android/app/src/main/kotlin/…/HybridInferencePlugin.kt   Firebase AI Logic hybrid inference
 assets/corpus/    cards.jsonl (41 cards, EN/SW), SOURCES.md
-test/             287 tests
+web/              web companion (plain JS): inference.js, flow.js, rag.js, agent.js, consent.js, routing.js
+test/             Dart tests (incl. gate/agent parity with web/); web tests: node --test 'web/test/*.test.mjs'
 docs/             plan, research notes, test matrix, limited mode
 ```
 
