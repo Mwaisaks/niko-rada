@@ -252,7 +252,7 @@ class _CloudConsentTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppTheme.divider),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Material(type: MaterialType.transparency, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SwitchListTile(
           key: const Key('consent-switch'),
           contentPadding: EdgeInsets.zero,
@@ -281,7 +281,7 @@ class _CloudConsentTile extends StatelessWidget {
         const SizedBox(height: 4),
         Text(sw ? 'Hali ya AI ndani ya simu: $onDevice' : 'On-device model status: $onDevice',
             style: t.labelSmall?.copyWith(color: AppTheme.onSurfaceDim)),
-      ]),
+      ])),
     );
   }
 }
