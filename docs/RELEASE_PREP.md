@@ -7,11 +7,11 @@ Keystore (owner's): **`/home/<your-username>/keystores/niko-rada/niko-rada-relea
 - [ ] 2. Back up the keystore **file** and its **password separately** (e.g. file on an encrypted USB / cloud drive,
       password in a password manager). Never in the repo, never together.
 - [x] 3. Add the `android/local.properties` lines (section B).
-- [x] 4. Build with the password from the hidden prompt (section B).
-- [x] 5. `apksigner` check: signer is your keystore (not "Android Debug"), app is debuggable (section B).
-- [ ] 6. Register the new SHA-1 on the Firebase API key if it is restricted (section C).
+- [ ] 4. **Rebuild needed (app code changed after the 07:56 APK).** Build with the password from the hidden prompt (section B).
+- [ ] 5. `apksigner` check (again, on the new APK): signer is your keystore (not "Android Debug"), app is debuggable (section B).
+- [ ] 6. Check whether the Firebase API key is restricted (**not confirmed**). If it is, register the new SHA-1 (section C).
 - [ ] 7. Install on the A16 from a clean state (section C, last step).
-- [ ] 8. Run rows 1–12 of `docs/TEST_MATRIX.md`.
+- [ ] 8. Run rows 1–12 and 16–20 of `docs/TEST_MATRIX.md`.
 - [ ] 9. Console checks (section D), then the owner confirms → publish the GitHub release (section E).
 
 Nothing is published before step 9. No APK is ever committed.
@@ -49,7 +49,7 @@ environment only.
 
 ```bash
 read -rs "NIKO_RADA_KEYSTORE_PASSWORD?Keystore password: " && export NIKO_RADA_KEYSTORE_PASSWORD && echo
-flutter clean && flutter pub get
+flutter pub get
 flutter build apk --release --target-platform android-arm64
 unset NIKO_RADA_KEYSTORE_PASSWORD
 ```
@@ -142,4 +142,4 @@ Keep until at least **16 Dec 2026**: the Firebase project, the API enabled, the 
 Final text: [`RELEASE_NOTES.md`](RELEASE_NOTES.md), including the debug-token warning, SHA-256 and signer. Tag:
 `v1.0.0-buildhybridai` on the submitted commit. Asset: `niko-rada-judge.apk`. Publish only after the owner says so.
 
-If the APK is rebuilt, its SHA-256 changes: update `RELEASE_NOTES.md` and `SUBMISSION_PACK.md` section E.
+The 07:56 APK (SHA-256 `a1138094…d274`) is out of date. After the rebuild, update `RELEASE_NOTES.md` and `SUBMISSION_PACK.md` section E.

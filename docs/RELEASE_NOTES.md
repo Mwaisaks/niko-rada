@@ -9,6 +9,12 @@ Android 8.0+ (arm64). Download `niko-rada-judge.apk`, allow installs from your b
   inference in the web companion (desktop Chrome on a laptop), not on a phone.
 - Try: "tear gas, my eyes are burning", "police wameshika rafiki yangu", "what's the weather" (refused).
 - Airplane mode on a phone without Nano shows limited mode.
+- **My people** keeps up to 3 trusted contacts on the phone. Call opens the dialer, and Text opens the SMS app with an
+  editable draft. Nothing is called or sent automatically. Please use made-up contacts when testing.
+- **Log:** text the AI didn't use can be saved as written.
+- Each cited source on an AI answer has **Read the full verified card**. Back returns to the previous tab.
+- Android backup is off, and app data is excluded from cloud backup and device transfer. The app adds no encryption of
+  its own.
 - Web companion: build from source with `web/README.md`.
 
 ### Security warning: test build only
@@ -21,7 +27,7 @@ Integrity and a non-debuggable build.
 No account is needed. Questions go to Gemini in the cloud only after you allow it, and you can revoke that in Settings.
 
 ### Verify the download
-- SHA-256: `a11380942965b6cc9ecbe5d89178144175ee4f92e6c484c6ef6e20497f76d274`
-- Signer: `CN=Niko Rada`, certificate SHA-1 `aba6a3639158e990c356437aa8f12b375a25ae14`
+- SHA-256: `<FILL IN AFTER THE REBUILD>` (the earlier `a1138094…d274` APK is out of date)
+- Signer: `CN=Niko Rada`, certificate SHA-1 `aba6a3639158e990c356437aa8f12b375a25ae14` (check again after the rebuild)
 
 Guidance only, not a guarantee. Not legal or medical advice. Source: this repository at this tag (Apache-2.0).

@@ -14,7 +14,7 @@ Public on YouTube, no music, no third-party logos. Text in quotes is the narrati
    it into a separate window you don't record. Say "the page is offline", not "Wi-Fi is off".
 4. Press F11 and record only the page.
 
-**Galaxy A16 (Android):** signed APK, clean install, English, consent not given. Do Not Disturb on, notifications
+**Galaxy A16 (Android):** the **rebuilt** signed APK, clean install, English, consent not given. Do Not Disturb on, notifications
 cleared, battery charged. Film one full rehearsal of each shot first.
 
 ## Shots
@@ -29,11 +29,20 @@ cleared, battery charged. Film one full rehearsal of each shot first.
 | 2:15–2:25 | Web page, still offline: type "best chapati recipe" → refusal, **No AI used** | "Off-topic questions are refused before they reach a model." |
 | 2:25–2:45 | Text card: "On-device shown on Chrome desktop, not on a phone", repository URL, "Guidance only, not a guarantee" | "To be clear: we showed on-device AI in desktop Chrome, not on a phone. The Android on-device path is built, but we had no supported phone to test it on. Niko Rada is open source. Guidance when the network isn't there." |
 
+**Hero button:** use **Tear Gas**. **Don't film Reach My People on the web**: in the one evaluation run, its reply was
+rejected and the verified cards were shown. The five replies that passed took 21–37 s, so expect a wait. Those runs
+were **online** with cloud AI off, so this take has to show offline itself. Don't quote 5 of 6 as a reliability rate.
+
+**Optional, only if the rehearsal is under 2:45 (about 8 s, after the A16 limited-mode shot):** My people with one
+**made-up** contact → **Text** → the draft in the SMS app. Don't send it, and don't show real messages or contacts. Say:
+"My people keeps up to three trusted contacts on this phone. Text opens a draft that I can edit. Nothing is sent
+automatically."
+
 **Waiting on the model:** if you cut the wait in the hero shot, put "wait shortened" on screen and keep the real time in
 milliseconds next to the badge in frame. Never join one take's tap to another take's answer.
 
-**If the hero answer falls back to verified cards:** don't film that as an on-device answer. Use a panic button that
-passes in `web/eval.html`. If none does, film `web/probe.html` offline (ON DEVICE, `inferenceSource=on_device`), crop
+**If the hero answer falls back to verified cards:** don't film that as an on-device answer. Try Tear Gas
+again. If it still fails, film `web/probe.html` offline (ON DEVICE, `inferenceSource=on_device`), crop
 out the **Firebase** line (it shows the project ID), and replace the hero narration with: "This is our test page in
 desktop Chrome, offline. Firebase AI Logic used Chrome's built-in model to classify this message. The SDK reports: on
 device. It's a short classification, not a full safety answer."

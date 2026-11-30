@@ -82,6 +82,13 @@ flutter test test/gate_parity_test.dart test/agent_parity_test.dart   # Dart sid
 The shared fixtures (`test/fixtures/gate_parity.json`, `agent_parity.json`) were generated from the Dart code; both
 implementations must make the same gate decisions, rankings, prompts and validator verdicts.
 
+## On-device Guide evaluation (30 Nov 2026, `eval.html`, current prompt)
+In one run per English panic button, 5 of 6 Guide replies passed the validator. The five took 21.4–37.1 s (median 24.4 s). "Reach My People" was rejected because `[place]`, copied from the card, was read as a citation, so the verified cards were shown instead. Every run was `on_device` / `only_on_device` with cloud consent off, but **the laptop was online**. This isn't an offline test, a reliability rate or a check of medical accuracy.
+
+The app keeps the current prompt. In the same single round, the candidate wording passed 6 of 6, but its Tear Gas
+answer dropped the water-flushing step and its Someone Was Grabbed answer dropped plate and badge details, so we
+didn't adopt it.
+
 ## On-device gate test (owner, Wi-Fi off)
 1. Open **http://localhost:8080/probe.html** while online; **Firebase** must say "initialised" and **Chrome model**
    `available`.
