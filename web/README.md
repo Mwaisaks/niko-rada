@@ -6,13 +6,15 @@ built-in model) or in the **cloud** (Gemini). The AI runs through **Firebase AI 
 13.4.0). Cloud use is off until you allow it.
 
 Plain JavaScript, no build step, no npm install: the Firebase SDK loads as ES modules from Google's CDN. Not hosted:
-run it locally (below). The demo video shows the on-device route with Wi-Fi off.
+run it locally (below). The demo video shows the on-device route in desktop Chrome.
 
 | File | Role |
 |---|---|
 | [`inference.js`](inference.js) | **The only code that calls a model**: Firebase + App Check setup, `getGenerativeModel` with a hybrid `mode`, `inferenceSource` on every reply, on-device model download |
 | [`routing.js`](routing.js) | Which mode the app may ask for, given cloud consent (same table as the Android app) |
 | [`flow.js`](flow.js) | Gate → route check → one Guide call → strict validation; otherwise verified cards (limited mode) |
+| [`network.js`](network.js) | Live connection check. `navigator.onLine` stays true on Linux while e.g. Docker's `docker0` is up, so this confirms it with a small request to gstatic (no question text, cookies or referrer; Google can see the IP address, even with cloud AI off). Runs on every question and every 5 s while the page is visible |
+| [`eval.html`](eval.html), [`eval.js`](eval.js) | Runs the six English panic buttons through the real flow with consent off and counts how many model replies pass the validator. Compares the current Guide prompt with a candidate wording that the app doesn't use |
 | [`rag.js`](rag.js), [`agent.js`](agent.js) | Retrieval/gate and the Guide prompt and validator, ported from the Dart app |
 | [`consent.js`](consent.js) | Cloud consent: off by default, versioned, revocable |
 | [`corpus/cards.jsonl`](corpus/cards.jsonl) | Byte-for-byte copy of `assets/corpus/cards.jsonl` (`tool/sync_web_corpus.sh`) |

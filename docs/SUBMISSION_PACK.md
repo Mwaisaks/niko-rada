@@ -1,10 +1,13 @@
-# Final submission pack — #BuildHybridAI 2026 (prepared Mon 30 Nov 2026, 08:15 EAT)
+# Final submission pack — #BuildHybridAI 2026 (final pass Mon 30 Nov 2026, evening EAT)
 
-Deadline: **Tue 1 Dec, 01:00 EAT** (Mon 30 Nov, 2:00pm PST). Feature freeze: **13:00 EAT today**. Rules checked
+Deadline: **Tue 1 Dec, 01:00 EAT** (Mon 30 Nov, 2:00pm PST). Submit by **23:00 EAT**. Rules checked
 against https://firebasehybridaihackathon.devpost.com/rules (read 29 Nov).
 
-Lines marked **[PROBE]** depend on the web on-device gate test (`web/probe.html`, Wi-Fi off). If it passes, keep them.
-If it fails, delete them and use the "probe failed" variant given next to them.
+**Web on-device probe: passed (owner, 30 Nov).** In `web/probe.html` with the laptop offline, desktop Chrome replied
+`tear_gas|medium|yes` with `inferenceSource=on_device`, `mode=only_on_device`. That is one short classification, not a
+full Guide answer; Guide answers are measured separately with `web/eval.html`. The screenshot's network line said
+"online" because of a bug, now fixed (`navigator.onLine` stays true on Linux while Docker's `docker0` is up), so don't
+use that screenshot as proof of being offline.
 
 Sections: A. decisions for you · B. Devpost text · C. what was built during the window · D. testing instructions ·
 E. before the GitHub release · F. pre-submission checklist.
@@ -13,13 +16,11 @@ E. before the GitHub release · F. pre-submission checklist.
 
 ## A. Decisions for you (before pasting)
 
-1. **Platform(s) on the Devpost form.** The rules say "Select at least one platform which represents your project …
-   Submissions will be associated with the platform selected." Options:
-   - **Android + Web (Chrome)** *(recommended if the probe passes)*: both are real, and the overview says multi-platform
-     apps get strong consideration for the Grand Prize. Caveat: Web is build-from-source only (not hosted), and the
-     rules "strongly encourage" a hosted URL.
-   - **Android only**: simplest story; the web companion is then a bonus mentioned in the text.
-2. **Video length budget**: keep it at 2:45 or under so nothing important falls past 3:00.
+1. **Platform(s) on the Devpost form: decided, Android + Web.** The video must show both. The rules say "Select at least one platform which represents your project …
+   Submissions will be associated with the platform selected." The overview says multi-platform apps get strong
+   consideration for the Grand Prize. Caveat: Web is build-from-source only (not hosted), and the rules "strongly
+   encourage" a hosted URL.
+2. **Video length budget**: keep it at 2:45 or under so nothing important falls past 3:00 (`docs/VIDEO_PLAN.md`).
 
 ## B. Devpost text (paste-ready)
 
@@ -68,16 +69,17 @@ a cloud-only app stops working. And crisis questions are among the most private 
 - **App Check** protects Firebase AI Logic (debug provider for the judge build and localhost).
 - **One agent, two codebases, kept identical:** the web gate, Guide prompt and validator are ports of the Dart code,
   pinned by shared fixtures generated from the Dart implementation and checked by both test suites (84 gate cases,
-  exact prompts, 30 validator verdicts). 409 Dart tests and 146 web tests pass.
+  exact prompts, 30 validator verdicts). 409 Dart tests and 151 web tests pass.
 
 ### Challenges
 - **We could not get a phone with Gemini Nano.** A Galaxy A16, S22 Ultra and S24 Ultra all report the on-device model
   `UNAVAILABLE` (none is on the supported-device list). The Android on-device path is built and wired through the
   Firebase SDK, but we could not run it on Nano hardware.
-- **[PROBE]** So we built the web companion: on a 16 GB Ubuntu laptop, Chrome's built-in model answered through
-  Firebase AI Logic with Wi-Fi off, and the page showed `inferenceSource = on_device`.
-  *(Probe failed variant: "We also built a web companion for desktop Chrome; on-device inference there was not
-  demonstrated in time.")*
+- **So we built the web companion.** On a 16 GB Ubuntu laptop that was offline, Chrome's built-in model answered our
+  test prompt (a short tear-gas triage) through Firebase AI Logic, and the SDK reported `inferenceSource = on_device`.
+  We showed on-device inference on desktop Chrome, not on a phone.
+- **"Online" can be wrong.** On Linux, `navigator.onLine` stays true while a Docker network is up, even with Wi-Fi off.
+  The web companion now confirms its connection with a small request and checks again on every question.
 - **The "neither path" case is real.** On the A16, offline requests failed in 50–95 ms with a generic error. A
   pre-flight check now sends the user to limited mode instantly instead of a spinner. On the web, a hung on-device
   status check could block answers; it is now capped at 3 s.
@@ -91,7 +93,7 @@ See section C (paste it as is).
 ### Accomplishments
 - A crisis tool that never shows an ungrounded answer: refused, cited, or verified cards, nothing in between.
 - Hybrid routing that respects consent and language, with the route visible on every answer.
-- **[PROBE]** Real on-device inference through Firebase AI Logic, offline, in desktop Chrome.
+- Real on-device inference through Firebase AI Logic, offline, in desktop Chrome (not yet on a phone).
 - Honest about the no-model, no-network case, and still useful in it.
 
 ### What's next
@@ -105,8 +107,8 @@ Check, Gemini, Chrome Prompt API, JavaScript.
 
 ## C. What was built during the submission window
 
-Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 59 commits
-(excluding merges), `git diff --stat c745a39..HEAD`: 110 files changed. The app has no public usage.
+Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 61 commits
+(excluding merges), `git diff --stat c745a39..HEAD`: 118 files changed. The app has no public usage.
 
 **Before the window:** a Flutter app that ran Gemma 4 E2B through `flutter_gemma` (a ~2.6 GB model download), with
 Retrieve + Guide only; on-device generation had never been verified on a phone. The 41-card corpus and source log
@@ -134,7 +136,8 @@ existed.
 **Android (primary)**
 1. Download `niko-rada-judge.apk` from the GitHub release: `<RELEASE URL — fill in after section E>` and install it on
    an Android 8.0+ phone (allow installs from your browser).
-2. Phones with Gemini Nano (the hackathon FAQ lists e.g. Pixel 10 and 11, Galaxy S26+) can answer on-device. On other phones, tap the
+2. Phones with Gemini Nano (the hackathon FAQ lists e.g. Pixel 10 and 11, Galaxy S26+) should be able to answer
+   on-device; we had no such phone, so that path is untested. On other phones, tap the
    route status strip at the top (or the banner on a limited answer), read the consent sheet and allow cloud AI.
 3. Try a panic tile (e.g. Tear Gas), "police wameshika rafiki yangu", and "what's the weather" (refused).
 4. Airplane mode on a phone without Nano shows limited mode: verified cards and contacts, no AI.
@@ -145,26 +148,28 @@ Steps in `web/README.md`: create a Firebase project with AI Logic (Gemini Develo
 its config into `web/firebase-config.js`, register an App Check debug token (cloud route only), then
 `cd web && python3 -m http.server 8080` and open `http://localhost:8080`. Without any setup the page still opens and
 shows the gate and verified cards. On-device needs Chrome's built-in model (hardware requirements in the README).
-The demo video shows the on-device route.
+The demo video shows the on-device route in desktop Chrome, not on a phone.
 
-## E. Before you publish the GitHub release (exact order)
+## E. Before you publish the GitHub release
 
-1. **Freeze**: stop feature work at 13:00 EAT.
-2. **Merge** `feat/web-companion` into `main` (item 4; I do it after tests pass and the scan is read).
-3. **Signed judge APK** (`docs/RELEASE_PREP.md`, checklist steps 3–5): `local.properties` lines with your keystore path
-   and alias `niko-rada-release`, build with the password from the hidden prompt, then the `apksigner` check (signer
-   is your keystore, not "Android Debug"; app is debuggable).
-4. **API key**: if the Android Firebase API key is restricted to Android apps, add the new keystore's SHA-1
-   (`docs/RELEASE_PREP.md` section C).
-5. **A16 test from a clean install**: uninstall, install the signed APK, run `docs/TEST_MATRIX.md` rows 1–12, at least
-   1 (airplane, limited), 3 (online, no consent) and the consent → cloud answer.
-6. **Console checks** (`docs/RELEASE_PREP.md` section D): billing disabled (Spark), per-user rate limit lowered, quota
-   alert or a daily look at the metrics; App Check debug token and API stay live until 16 Dec.
-7. **Rename** the APK to `niko-rada-judge.apk`; note its SHA-256 (`sha256sum`).
-8. **Tag** the commit you submit: `git tag v1.0.0-buildhybridai <sha>` (I can do this; push the tag after the scan).
-9. **Tell me "publish"**: I create the GitHub release on that tag with the notes from `docs/RELEASE_PREP.md` section E
-   (including the debug-token warning) and attach the APK. Then test the download link from a phone.
-10. Paste the release URL into section D.
+Ready:
+- [x] Signed APK checked with `apksigner` and `aapt`: `CN=Niko Rada`, SHA-1
+      `aba6a3639158e990c356437aa8f12b375a25ae14`, debuggable, 19.7 MB. Nothing in `lib`, `android`, `assets` or the
+      pubspec files has changed since `9845a74`, so it matches the submitted source.
+- [x] Renamed copy: `build/release/niko-rada-judge.apk` (gitignored; `flutter clean` deletes it). SHA-256
+      `a11380942965b6cc9ecbe5d89178144175ee4f92e6c484c6ef6e20497f76d274`.
+- [x] Release notes with the debug-token warning: `docs/RELEASE_NOTES.md`.
+
+Owner, before saying "publish":
+- [ ] The A16 passes from a clean install, including at least matrix rows 1 (airplane), 3 (no consent), 4 (consent →
+      cloud) and 9 (refusal). If row 4 gives a 403, add the new SHA-1 to the API key (`docs/RELEASE_PREP.md` section C).
+- [ ] Console checks (`docs/RELEASE_PREP.md` section D): billing disabled, lower per-user rate limit. The release notes
+      don't claim either one.
+
+Then:
+1. Finish all changes and push `main`. Create the tag `v1.0.0-buildhybridai` on that commit.
+2. On "publish": check the SHA-256, push the tag, create the release with `docs/RELEASE_NOTES.md` and attach the APK.
+3. Download the APK from the release on a phone, check it installs, and paste the release URL into section D.
 
 ## F. Pre-submission checklist (against the official rules)
 
@@ -178,7 +183,7 @@ The demo video shows the on-device route.
 - [ ] Release tag on the submitted commit; commits after the deadline are not evaluated.
 
 **Devpost form**
-- [ ] Platform(s) selected (section A1); they match what the video shows.
+- [ ] **Android and Web** both selected (section A1); they match what the video shows.
 - [ ] Text covers: how Firebase AI Logic is used, features, value proposition (section B).
 - [ ] "What was built during the window" summary (section C), since the app existed before the window.
 - [ ] Repo URL.
@@ -198,4 +203,4 @@ The demo video shows the on-device route.
 - [ ] Judging period 10–16 Dec: APK, Firebase project, API and App Check debug token stay valid until at least 16 Dec.
 
 **Timing**
-- [ ] Submit by Mon 30 Nov 19:00 EAT (6 hours of buffer before 01:00 EAT).
+- [ ] Submit by Mon 30 Nov 23:00 EAT (2 hours of buffer before 01:00 EAT).

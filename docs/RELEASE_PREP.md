@@ -6,9 +6,9 @@ Keystore (owner's): **`/home/<your-username>/keystores/niko-rada/niko-rada-relea
 - [x] 1. Create the keystore: `/home/<your-username>/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release` (section A; done by the owner).
 - [ ] 2. Back up the keystore **file** and its **password separately** (e.g. file on an encrypted USB / cloud drive,
       password in a password manager). Never in the repo, never together.
-- [ ] 3. Add the `android/local.properties` lines (section B).
-- [ ] 4. Build with the password from the hidden prompt (section B).
-- [ ] 5. `apksigner` check: signer is your keystore (not "Android Debug"), app is debuggable (section B).
+- [x] 3. Add the `android/local.properties` lines (section B).
+- [x] 4. Build with the password from the hidden prompt (section B).
+- [x] 5. `apksigner` check: signer is your keystore (not "Android Debug"), app is debuggable (section B).
 - [ ] 6. Register the new SHA-1 on the Firebase API key if it is restricted (section C).
 - [ ] 7. Install on the A16 from a clean state (section C, last step).
 - [ ] 8. Run rows 1–12 of `docs/TEST_MATRIX.md`.
@@ -137,29 +137,9 @@ Project-level limits of the Gemini Developer API free tier are set by Google
 
 Keep until at least **16 Dec 2026**: the Firebase project, the API enabled, the debug token, the free tier.
 
-## E. GitHub release notes (draft; publish only after the owner confirms)
+## E. GitHub release notes
 
-Tag: `v1.0.0-buildhybridai` on the submitted commit. Asset: `niko-rada-judge.apk` (renamed `app-release.apk`).
+Final text: [`RELEASE_NOTES.md`](RELEASE_NOTES.md), including the debug-token warning, SHA-256 and signer. Tag:
+`v1.0.0-buildhybridai` on the submitted commit. Asset: `niko-rada-judge.apk`. Publish only after the owner says so.
 
-```markdown
-## Niko Rada — #BuildHybridAI 2026 judge build
-
-Android 8.0+ (arm64). Install by allowing installs from your browser or file manager, then open Niko Rada.
-
-- Phones on the ML Kit GenAI supported-device list (https://developers.google.com/ml-kit/genai) can answer with Gemini
-  Nano on-device. Other phones use Gemini in the cloud after you allow it in the consent sheet, or limited mode
-  (verified cards and contacts, no AI).
-- Try: "tear gas, my eyes are burning", "police wameshika rafiki yangu", "what's the weather" (refused).
-- Airplane mode on a phone without Nano shows limited mode.
-
-**Security note for this build.** This is a hackathon test build. It is debuggable and contains a Firebase App Check
-**debug token** as an Android string resource, so App Check accepts it without Play Integrity. Anyone who unpacks the
-APK can extract that token and send requests to this project's Firebase AI Logic endpoint. The project has no billing
-account (free tier) and a reduced per-user rate limit, and the token will be revoked after judging ends (after 16 Dec
-2026). Do not use this build as a model for a production release; a real release would use the Play Integrity
-provider and a non-debuggable build.
-
-No personal data is collected. Cloud use is off until you allow it, and you can revoke it in Settings.
-
-Source: this repository (Apache-2.0). Built from commit `<sha>`.
-```
+If the APK is rebuilt, its SHA-256 changes: update `RELEASE_NOTES.md` and `SUBMISSION_PACK.md` section E.

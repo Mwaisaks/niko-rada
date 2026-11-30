@@ -13,7 +13,7 @@ built-in on-device model or Gemini in the cloud.
 
 "Niko Rada" is Kiswahili-Sheng for "I'm alert / stay alert".
 
-Built for **#BuildHybridAI 2026** (Android). License: [Apache-2.0](LICENSE).
+Built for **#BuildHybridAI 2026** (Android + Web). License: [Apache-2.0](LICENSE).
 
 ---
 
@@ -107,7 +107,7 @@ the cloud model replied in Kiswahili and called tear gas "machozi ya pilipili" (
   dialer, it never places calls itself.
 - **Branch reports** (Log tab) reject any phone number or link that isn't in the user's own account of events, and are
   stored on the phone only.
-- **Tests:** 409 Dart tests (`flutter test`) and 146 web tests (`node --test 'web/test/*.test.mjs'`) passing, including routing (supported / unsupported / offline / cloud error / consent
+- **Tests:** 409 Dart tests (`flutter test`) and 151 web tests (`node --test 'web/test/*.test.mjs'`) passing, including routing (supported / unsupported / offline / cloud error / consent
   denied), the retrieval gate (in-corpus and off-topic in EN/SW/Sheng) and a 37-case prompt-injection suite.
   Coverage map: [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
 
@@ -130,6 +130,9 @@ Check debug token for the cloud route, Chrome requirements for on-device).
   implementation ([`test/fixtures/gate_parity.json`](test/fixtures/gate_parity.json),
   [`agent_parity.json`](test/fixtures/agent_parity.json)) and checked by both test suites. The corpus is copied
   byte-for-byte (hash-checked).
+- `navigator.onLine` can be wrong, so [`web/network.js`](web/network.js) confirms the connection with a small request to
+  the Firebase SDK's host (gstatic): on every question and every few seconds while the page is open. It sends no
+  question text, cookies or referrer, but Google can see the device's IP address, even with cloud AI off.
 - Not in the web companion: Triage, the Log tab (Branch) and hosting.
 
 ## Build from source
@@ -180,6 +183,9 @@ window (23–30 Nov 2026; `git log c745a39..HEAD`, `git diff --stat c745a39..HEA
 - **On-device inference was not demonstrated on a supported phone.** Every phone we could get (Galaxy A16, S22 Ultra,
   S24 Ultra) reports Gemini Nano `UNAVAILABLE`; none is on the ML Kit supported-device list. The on-device path is built
   and wired through the Firebase SDK, but untested on real Nano hardware.
+- **On-device inference was shown in desktop Chrome only.** On a 16 GB Ubuntu laptop that was offline, Chrome's built-in
+  model answered a short test prompt through Firebase AI Logic (`inferenceSource = on_device`). That shows nothing about
+  Gemini Nano on a phone.
 - **A budget phone without Nano, during a total shutdown, gets no model at all.** We measured this on the Galaxy A16:
   offline requests fail in 50–95 ms. Niko Rada then switches to limited mode (verified cards and contacts, no AI).
 - On-device output quality in Kiswahili and Sheng is unknown (Google validates English and Korean only).

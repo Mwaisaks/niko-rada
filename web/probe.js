@@ -1,3 +1,4 @@
+import { checkOnline } from './network.js';
 import { init, loadFirebaseConfig, onDeviceAvailability, downloadOnDeviceModel, generate } from './inference.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,8 +24,16 @@ async function loadConfig() {
   }
 }
 
+let netCheck = 0; // only the newest check may write the line
+async function refreshNet() {
+  const id = ++netCheck;
+  const online = await checkOnline();
+  if (id === netCheck) $('net').textContent = online ? 'online' : 'OFFLINE';
+  return online;
+}
+
 async function refresh() {
-  $('net').textContent = navigator.onLine ? 'online' : 'OFFLINE';
+  refreshNet();
   $('avail').textContent = await onDeviceAvailability();
 }
 
@@ -52,7 +61,7 @@ $('run').addEventListener('click', async () => {
   const out = $('out');
   out.textContent = 'running…';
   $('run').disabled = true;
-  const online = navigator.onLine;
+  const online = await refreshNet(); // at the moment of the request
   try {
     const r = await generate($('prompt').value, $('mode').value);
     const label = r.route === 'on_device' ? 'ON DEVICE' : r.route === 'in_cloud' ? 'CLOUD' : String(r.route);
@@ -78,6 +87,8 @@ $('run').addEventListener('click', async () => {
     refresh();
   }
 });
+
+setInterval(() => { if (!document.hidden) refreshNet(); }, 5000);
 
 await loadConfig();
 await refresh();

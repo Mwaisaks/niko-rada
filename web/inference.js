@@ -21,6 +21,7 @@ import {
   InferenceSource,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
 
+import { checkOnline } from './network.js';
 import { resolveMode, availabilityOf, InferenceError, Mode } from './routing.js';
 
 export { InferenceMode, InferenceSource };
@@ -147,10 +148,12 @@ export function isReady() {
 export function makeInferenceAdapter(getConsent) {
   let lastOnDeviceStatus = 'unknown';
   return {
+    // Called at the start of every request (flow.js), so the network is re-checked each time.
     async availability() {
-      lastOnDeviceStatus = await onDeviceAvailability();
+      const [status, online] = await Promise.all([onDeviceAvailability(), checkOnline()]);
+      lastOnDeviceStatus = status;
       return availabilityOf({
-        online: navigator.onLine,
+        online,
         onDeviceStatus: lastOnDeviceStatus,
         cloudConsent: getConsent(),
         error: isReady() ? null : 'FIREBASE_NOT_CONFIGURED',
@@ -161,8 +164,7 @@ export function makeInferenceAdapter(getConsent) {
       if (!isReady()) throw new InferenceError('FIREBASE_NOT_CONFIGURED', 'Firebase is not set up');
       const mode = resolveMode(preference, getConsent());
       if (mode === null) throw new InferenceError('NO_CONSENT', 'cloud-only request without consent');
-      const online = navigator.onLine;
-      if (!online && mode === Mode.ONLY_IN_CLOUD) throw new InferenceError('OFFLINE', 'offline');
+      if (mode === Mode.ONLY_IN_CLOUD && !navigator.onLine) throw new InferenceError('OFFLINE', 'offline');
       try {
         let timer;
         const timeout = new Promise((_, reject) => {
@@ -172,7 +174,7 @@ export function makeInferenceAdapter(getConsent) {
         return { ...r, fallbackReason: fallbackReason(mode, r.route, lastOnDeviceStatus) };
       } catch (e) {
         const onDeviceReady = lastOnDeviceStatus === 'available';
-        if (!online && !onDeviceReady) throw new InferenceError('NO_ROUTE', 'offline, no on-device model');
+        if (!onDeviceReady && !(await checkOnline())) throw new InferenceError('NO_ROUTE', 'offline, no on-device model');
         throw new InferenceError('MODEL_ERROR', `${e?.code ?? e?.name ?? 'error'}: ${e?.message ?? e}`);
       }
     },

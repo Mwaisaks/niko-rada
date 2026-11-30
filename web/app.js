@@ -2,6 +2,8 @@
 // inference.js. All model and card text is rendered with textContent (never innerHTML).
 
 import { init, loadFirebaseConfig, makeInferenceAdapter, onDeviceAvailability, downloadOnDeviceModel, isReady } from './inference.js';
+import { PANIC } from './panic.js';
+import { checkOnline } from './network.js';
 import { Rag, cardTitle, cardContent } from './rag.js';
 import { AnswerFlow, Text, LimitedReason } from './flow.js';
 import { ConsentStore, ConsentText } from './consent.js';
@@ -12,21 +14,6 @@ const el = (tag, props = {}, ...children) => {
   for (const c of children) if (c !== null && c !== undefined) n.append(c);
   return n;
 };
-
-const PANIC = [
-  { emoji: '😤', en: 'Tear Gas', sw: 'Machozi ya kutoa', sheng: 'Tear Gas!',
-    q: { en: 'There is tear gas. What do I do right now?', sw: 'Kuna machozi ya kutoa. Nifanye nini?', sheng: 'Kuna tear gas hapa. Nisaidie!' } },
-  { emoji: '🏃', en: 'Being Followed', sw: 'Ninafuatwa', sheng: 'Ninafuatwa!',
-    q: { en: 'I am being followed. How do I get to safety?', sw: 'Ninafuatwa. Nitoroje?', sheng: 'Kuna mtu ananifuata. Help!' } },
-  { emoji: '🚗', en: 'Someone Was Grabbed', sw: 'Alikamatwa', sheng: 'Walichukua mtu!',
-    q: { en: 'I witnessed someone being forced into a vehicle. What should I do?', sw: 'Nimeona mtu akilazimishwa kwenye gari. Nifanye nini?', sheng: 'Nimeona mtu wakimchukua forcefully kwenye gari. Saidie!' } },
-  { emoji: '📵', en: 'Reach My People', sw: 'Fikia watu wangu', sheng: 'Niwasiliane na watu wangu',
-    q: { en: 'The network is down. How can I reach my family and contacts?', sw: 'Mtandao umezimwa. Ninawezaje kuwasiliana na familia yangu?', sheng: 'Net imekufa. Naeza kureach familia yangu aje?' } },
-  { emoji: '📱', en: 'Prepare My Phone', sw: 'Andaa simu yangu', sheng: 'Set up simu yangu',
-    q: { en: 'How do I prepare my phone for safety at a protest?', sw: 'Niandae simu yangu ili niwe salama maandamano.', sheng: 'Niandae simu yangu properly kwa safety.' } },
-  { emoji: '⚖️', en: 'My Rights', sw: 'Haki zangu', sheng: 'Rights zangu',
-    q: { en: 'What are my rights if I am stopped or arrested?', sw: 'Haki zangu ni zipi nikizuiwa au kukamatwa?', sheng: 'Rights zangu ni zipi nikichukuliwa na polisi?' } },
-];
 
 const UI = {
   en: { tagline: 'Safety companion — verified guidance, even offline', panic: "What's happening:", ask: 'Or describe it',
@@ -57,6 +44,7 @@ UI.sheng = { ...UI.sw, tagline: 'Safety msaidizi — verified guidance, hata bil
 const state = {
   lang: 'en',
   devStatus: 'unknown', // Chrome's LanguageModel.availability()
+  online: navigator.onLine, // last checkOnline() result
   downloadPct: null,
   consent: new ConsentStore(), // cloud consent: off by default, revocable, read on every model call
   rag: null,
@@ -70,11 +58,20 @@ function t(key) {
 // ---------------------------------------------------------------------------
 // Status strip
 // ---------------------------------------------------------------------------
-async function refreshStatus() {
-  const online = navigator.onLine;
+let netCheck = 0; // only the newest check may update the chip
+async function refreshNet() {
+  const id = ++netCheck;
+  const online = await checkOnline();
+  if (id !== netCheck) return;
+  state.online = online;
   const net = $('st-net');
   net.className = `chip ${online ? 'ok' : 'warn'}`;
   net.textContent = online ? t('online') : t('offline');
+  renderGetButton();
+}
+
+async function refreshStatus() {
+  refreshNet();
 
   const cloud = $('st-cloud');
   const on = state.consent.granted;
@@ -90,9 +87,14 @@ async function refreshStatus() {
   if (s === 'downloading' && state.downloadPct !== null) label += ` ${state.downloadPct}%`;
   dev.className = `chip ${s === 'available' ? 'ok' : 'warn'}`;
   dev.textContent = label;
+  renderGetButton();
+}
+
+function renderGetButton() {
+  const s = state.devStatus;
   // "Get the on-device model": only when Chrome can download it, we're online, and Firebase is set up.
   const get = $('st-get');
-  get.hidden = !(isReady() && navigator.onLine && (s === 'downloadable' || s === 'downloading'));
+  get.hidden = !(isReady() && state.online && (s === 'downloadable' || s === 'downloading'));
   get.disabled = s === 'downloading' || state.downloadPct !== null;
   get.textContent = get.disabled ? t('gettingModel') : t('getModel');
 }
@@ -212,7 +214,7 @@ function render(query, out) {
 /** What the user can do about a limited answer: get the on-device model, and/or allow the cloud (with consent). */
 function limitedActions(reason, query) {
   const actions = [];
-  const canDownload = isReady() && navigator.onLine && state.devStatus === 'downloadable' && state.lang === 'en';
+  const canDownload = isReady() && state.online && state.devStatus === 'downloadable' && state.lang === 'en';
   if (canDownload && (reason === LimitedReason.noConsent || reason === LimitedReason.noRoute)) {
     const g = el('button', { className: 'btn small ghost', type: 'button', textContent: t('getModel') });
     g.addEventListener('click', () => { g.disabled = true; g.textContent = t('gettingModel'); getOnDeviceModel(); });
@@ -293,6 +295,7 @@ $('lang').addEventListener('change', (e) => {
 });
 addEventListener('online', refreshStatus);
 setInterval(() => { if (!document.hidden) refreshStatus(); }, 15000);
+setInterval(() => { if (!document.hidden) refreshNet(); }, 5000); // Wi-Fi off fires no event while docker0 is up
 addEventListener('offline', refreshStatus);
 
 // ---------------------------------------------------------------------------

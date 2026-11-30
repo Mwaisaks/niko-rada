@@ -28,9 +28,11 @@ export function guidePreferenceFor(lang) {
 }
 
 export class AnswerFlow {
-  constructor(inference, rag) {
+  /** buildPrompt is replaceable so eval.html can compare prompt wordings; the gate and validator are not. */
+  constructor(inference, rag, buildPrompt = buildGuidePrompt) {
     this.inference = inference;
     this.rag = rag;
+    this.buildPrompt = buildPrompt;
   }
 
   /**
@@ -54,7 +56,7 @@ export class AnswerFlow {
     // 3. One grounded, single-turn call. Anything but a validated answer → limited mode.
     let r;
     try {
-      r = await this.inference.generate(buildGuidePrompt(query, cards, lang), {
+      r = await this.inference.generate(this.buildPrompt(query, cards, lang), {
         preference,
         maxOutputTokens: GUIDE.maxOutputTokens,
       });

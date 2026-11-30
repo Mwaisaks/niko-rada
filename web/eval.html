@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Niko Rada on-device evaluation</title>
+  <style>
+    body { max-width: 720px; margin: 0 auto; padding: 16px; font: 16px/1.5 system-ui, sans-serif; }
+    select, button { font: inherit; padding: 8px; margin: 4px 4px 4px 0; }
+    pre { white-space: pre-wrap; } textarea { width: 100%; box-sizing: border-box; min-height: 320px; }
+  </style>
+</head>
+<body>
+  <h1>On-device evaluation</h1>
+  <p>Runs the six English panic buttons through the real flow with cloud consent off (<code>only_on_device</code>).</p>
+  <label>Prompt <select id="which"><option value="both">current and candidate</option><option>current</option><option>candidate</option></select></label>
+  <label>Rounds <select id="rounds"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+  <button id="run" type="button" disabled>Run</button>
+  <button id="stop" type="button">Stop</button>
+  <pre id="summary">loading…</pre>
+  <label for="json">Results (copy all of this)</label>
+  <textarea id="json" readonly></textarea>
+  <script type="module" src="eval.js"></script>
+</body>
+</html>
