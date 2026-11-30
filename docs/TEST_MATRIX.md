@@ -1,8 +1,8 @@
 # Test matrix — Phase 4 (started 27 Nov 2026)
 
 Two halves:
-- **A. Automated:** unit/widget tests with a fake inference service. Run with `flutter test`: **287 passing on 27 Nov**
-  (commit after `9845a74`).
+- **A. Automated:** unit/widget tests with a fake inference service. Run with `flutter test`: **433 passing on 30 Nov**
+  (plus 151 web tests: `node --test 'web/test/*.test.mjs'`).
 - **B. On a real phone:** the owner fills it in. Nothing in B has been run yet unless a cell says so.
 
 Hardware available: Galaxy A16 (SM-A165F, no Nano), friends' S24 Ultra / S22 Ultra (no Nano, UNAVAILABLE), optional
@@ -26,6 +26,10 @@ unless the Pixel 9 session works.
 | — | — | — | — | Firebase not configured → limited NOT_CONFIGURED | `answer_flow_test`, `hybrid_inference_channel_test` |
 | — | — | — | — | off-topic input refused before any model/availability call | `answer_flow_test`, `prompt_injection_test` group 1 |
 | — | — | — | — | prompt injection / hostile output never shown | `prompt_injection_test` (37 tests) |
+| — | — | — | — | Log: refused and not-active text saved as written (no extra model call), edited text used, edits during a request kept | `branch_test` "Log tab" |
+| — | — | — | — | Back: previous tab, then exit; screens and sheets close first | `back_navigation_test` |
+| — | — | — | — | full verified card under each cited source, no extra model call | `response_screen_test` |
+| — | — | — | — | My people: storage, limit, validation, deletion, exact `tel:` and `sms:` links | `people_test` |
 | — | — | — | — | contacts: numbers verbatim from the card, tap-to-call | `contact_lines_test` (13 tests) |
 
 ## B. Real phone (owner)
@@ -56,11 +60,18 @@ For each row record: route badge text, banner text, time to answer, whether cont
 | 13 | Nano phone | airplane | off | EN | **on-device answer, "Answered on this phone"** | blocked: no Nano phone |
 | 14 | Nano phone | airplane | off | SW / Sheng | verified Kiswahili cards; note on-device quality if any generation | blocked |
 | 15 | Nano phone | online | on | EN | on-device preferred (badge "on this phone") | blocked |
+| 16 | A16 | any | off | EN | Log: "How do I bake bread?" → neutral notice → edit the text → **Save as written** → the edited text is in the list | |
+| 17 | A16 | any | any | — | Back gesture: Actions → Ask → Log, Back twice returns to Actions, Back again exits; an answer screen closes first | |
+| 18 | A16 | online | on | EN | guided answer → **Read the full verified card** opens the card text | |
+| 19 | A16 | any | any | — | My people with a **made-up** contact: add, edit, delete with confirmation; after 3, Add disappears; contacts remain after a restart | |
+| 20 | A16 | any | any | EN / SW | My people: Call opens the dialer and Text opens the SMS app with the draft showing normal spaces (do **not** call or send) | |
 
 Cloud error (row type "cloud error") can't be forced reliably on the phone without a quota/App Check failure; it is
 covered by the automated tests only. Say so if asked.
 
 ## Known gaps (honest list)
+- Rows 16–20, including the real predictive-back gesture, haven't been run on a phone yet.
+- Web on-device Guide: one online run per button, 5 of 6 replies passed (`web/README.md`). It hasn't been measured offline.
 - On-device inference has not run on any phone yet (rows 13–15).
 - Out-of-corpus gate residual: off-topic text sharing two corpus words passes the gate. The output checks contain it
   (`prompt_injection_test` group 1b).

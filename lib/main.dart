@@ -90,6 +90,20 @@ class _MainShell extends StatefulWidget {
 class _MainShellState extends State<_MainShell> {
   int _index = 0;
 
+  /// Tabs visited before the current one, oldest first. Each tab appears at most once and never the current one.
+  final _history = <int>[];
+
+  void _select(int i) {
+    if (i == _index) return;
+    setState(() {
+      _history
+        ..remove(i)
+        ..remove(_index)
+        ..add(_index);
+      _index = i;
+    });
+  }
+
   static const _screens = [
     PanicGrid(),
     ChatScreen(),
@@ -101,11 +115,19 @@ class _MainShellState extends State<_MainShell> {
   Widget build(BuildContext context) {
     final lang = context.watch<AppState>().language;
 
-    return Scaffold(
+    // canPop is set ahead of the gesture, as predictive back needs: with no tab history the system exits the app.
+    // Answer screens, sheets and dialogs are routes above this one, so they close first.
+    return PopScope(
+      canPop: _history.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _history.isEmpty) return;
+        setState(() => _index = _history.removeLast());
+      },
+      child: Scaffold(
       body: IndexedStack(index: _index, children: _screens),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: _select,
         backgroundColor: AppTheme.surface,
         indicatorColor: AppTheme.primary.withValues(alpha: 0.18),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -135,6 +157,7 @@ class _MainShellState extends State<_MainShell> {
             label: lang == 'sw' ? 'Zaidi' : 'More',
           ),
         ],
+      ),
       ),
     );
   }

@@ -108,7 +108,10 @@ class _ResponseScreenState extends State<ResponseScreen> {
           const SizedBox(height: 20),
           _SectionLabel(_sw ? 'Vyanzo' : 'Sources'),
           for (final (i, c) in g.answer.cards.indexed)
-            if (g.answer.citedIds.contains(c.id)) _SourceLine(index: i + 1, card: c, lang: lang),
+            if (g.answer.citedIds.contains(c.id)) ...[
+              _SourceLine(index: i + 1, card: c, lang: lang),
+              _FullCard(card: c, lang: lang),
+            ],
           const SizedBox(height: 20),
           _ContactsSection(contacts: g.contacts, lang: lang),
           _Disclaimer(lang: lang),
@@ -287,6 +290,26 @@ class _SourceLine extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Collapsed full text of a cited card, so the person can check an AI step against its source (no model call).
+class _FullCard extends StatelessWidget {
+  const _FullCard({required this.card, required this.lang});
+  final KnowledgeCard card;
+  final String lang;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+        key: Key('full-card-${card.id}'),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 12),
+        shape: const Border(),
+        title: Text(
+          lang == 'sw' || lang == 'sheng' ? 'Soma kadi kamili iliyothibitishwa' : 'Read the full verified card',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.primary),
+        ),
+        children: [_VerifiedCard(card: card, lang: lang)],
+      );
 }
 
 class _LimitedBanner extends StatelessWidget {

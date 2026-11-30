@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:niko_rada/agent/branch.dart';
@@ -6,6 +8,7 @@ import 'package:niko_rada/inference/inference_service.dart';
 import 'package:niko_rada/providers/app_state.dart';
 import 'package:niko_rada/services/rag.dart';
 import 'package:niko_rada/services/store.dart';
+import 'package:niko_rada/theme/app_theme.dart';
 import 'package:niko_rada/ui/logger_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -156,7 +159,7 @@ SOURCE: firsthand''';
       expect(saved.single.where, 'near the bus stage');
     });
 
-    testWidgets('off-topic → refusal, nothing saved', (tester) async {
+    testWidgets('off-topic → neutral notice, nothing saved until the person chooses to', (tester) async {
       final fake = FakeInferenceService.always('never');
       await pumpLog(tester, fake);
       await tester.enterText(find.byType(TextField), 'How do I bake bread?');
@@ -181,5 +184,122 @@ SOURCE: firsthand''';
       expect(saved.single.who, 'unknown');
       expect(saved.single.rawInput, account);
     });
+
+    Future<void> submit(WidgetTester tester, String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.tap(find.text('Log Incident'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapKey(WidgetTester tester, String key) async {
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('refused text: saved in its edited form, readable, zero model calls, not styled as an error',
+        (tester) async {
+      final fake = FakeInferenceService.always('never');
+      await pumpLog(tester, fake);
+      await submit(tester, 'How do I bake bread?');
+      expect(find.byKey(const Key('log-anyway')), findsNothing);
+      final notice = tester.widget<Text>(find.byKey(const Key('log-notice')));
+      expect(notice.style!.color, isNot(AppTheme.danger));
+
+      await tester.enterText(find.byType(TextField), 'How do I bake bread? Edited after the notice.');
+      await tapKey(tester, 'log-save-raw');
+
+      expect((await StoreService().getReports()).single.rawInput, 'How do I bake bread? Edited after the notice.');
+      expect(find.text('How do I bake bread? Edited after the notice.'), findsNWidgets(2)); // preview + saved list
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      expect(fake.calls, isEmpty);
+    });
+
+    testWidgets('an emptied field saves nothing', (tester) async {
+      await pumpLog(tester, FakeInferenceService.always('never'));
+      await submit(tester, 'How do I bake bread?');
+      await tester.enterText(find.byType(TextField), '   ');
+      await tapKey(tester, 'log-save-raw');
+      expect(await StoreService().getReports(), isEmpty);
+    });
+
+    testWidgets('not active: both choices; Create anyway sends the edited text', (tester) async {
+      final fake = FakeInferenceService(['abduction|low|no', goodReport]);
+      await pumpLog(tester, fake);
+      await submit(tester, account);
+      expect(find.byKey(const Key('log-save-raw')), findsOneWidget);
+
+      const edited = '$account He wore a green jacket.';
+      await tester.enterText(find.byType(TextField), edited);
+      await tapKey(tester, 'log-anyway');
+
+      expect(fake.calls, hasLength(2));
+      expect(fake.calls.last.prompt, contains('He wore a green jacket.'));
+      expect((await StoreService().getReports()).single.rawInput, edited);
+    });
+
+    testWidgets('not active: Save as written saves the edited text with no further model call', (tester) async {
+      final fake = FakeInferenceService(['abduction|low|no']);
+      await pumpLog(tester, fake);
+      await submit(tester, account);
+      await tester.enterText(find.byType(TextField), '$account Edited.');
+      await tapKey(tester, 'log-save-raw');
+      expect((await StoreService().getReports()).single.rawInput, '$account Edited.');
+      expect(fake.calls, hasLength(1)); // Triage only
+    });
+
+    testWidgets('Create anyway still goes through the gate on the edited text', (tester) async {
+      final fake = FakeInferenceService(['abduction|low|no']);
+      await pumpLog(tester, fake);
+      await submit(tester, account);
+      await tester.enterText(find.byType(TextField), 'How do I bake bread?');
+      await tapKey(tester, 'log-anyway');
+
+      expect(fake.calls, hasLength(1)); // Triage only; the edited text never reached a model
+      expect(find.text(LogText.outOfCorpus), findsOneWidget);
+      expect(find.byKey(const Key('log-save-raw')), findsOneWidget);
+    });
+
+    testWidgets('edits made while a request is running are kept', (tester) async {
+      final gate = Completer<void>();
+      final fake = _SlowInference(['abduction|critical|yes', goodReport], gate.future);
+      await pumpLog(tester, fake);
+      await tester.enterText(find.byType(TextField), account);
+      await tester.tap(find.text('Log Incident'));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), '$account More details.');
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect((await StoreService().getReports()).single.rawInput, account); // what the model actually saw
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '$account More details.');
+    });
+
+    testWidgets('small screen with the keyboard open: no overflow and the choices are reachable', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      addTearDown(tester.view.reset);
+      await pumpLog(tester, FakeInferenceService.always('never'));
+      await submit(tester, 'How do I bake bread?');
+      await tapKey(tester, 'log-save-raw');
+      expect(await StoreService().getReports(), hasLength(1));
+    });
   });
+}
+
+/// Replies only after [ready] completes, so a test can edit the field while a request is running.
+class _SlowInference extends FakeInferenceService {
+  _SlowInference(super.script, this.ready);
+  final Future<void> ready;
+
+  @override
+  Future<InferenceResult> generate(
+    String prompt, {
+    int maxOutputTokens = 256,
+    InferencePreference preference = InferencePreference.preferOnDevice,
+  }) async {
+    await ready;
+    return super.generate(prompt, maxOutputTokens: maxOutputTokens, preference: preference);
+  }
 }

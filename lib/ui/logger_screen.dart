@@ -34,10 +34,11 @@ class _LoggerScreenState extends State<LoggerScreen> {
   InferenceRoute? _lastRoute;
   String? _lastFallback;
 
-  /// The account waiting for the person's choice after an automatic report was not drafted.
-  String? _pending;
+  // Choices offered after a report was not drafted. Both act on the text in the field when tapped, so edits count.
   bool _offerAnyway = false; // Triage said "not active": offer to draft a report anyway
-  bool _offerSaveRaw = false; // no AI report possible: offer to save the account as written
+  bool _offerSaveRaw = false; // offer to save the account as written (no model call)
+  bool _noticeIsError = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -63,14 +64,15 @@ class _LoggerScreenState extends State<LoggerScreen> {
   }
 
   Future<void> _extract({bool anyway = false}) async {
-    final text = (anyway ? _pending : _controller.text.trim()) ?? '';
-    if (text.isEmpty) return;
+    final text = _controller.text.trim();
+    if (text.isEmpty || _isExtracting || _isSaving) return;
     setState(() {
       _isExtracting = true;
       _error = null;
       _lastReport = null;
       _offerAnyway = false;
       _offerSaveRaw = false;
+      _noticeIsError = false;
     });
     final flow = context.read<AppState>().branchFlow;
     BranchOutcome out;
@@ -90,13 +92,14 @@ class _LoggerScreenState extends State<LoggerScreen> {
       case BranchRefused():
         setState(() {
           _isExtracting = false;
+          _offerSaveRaw = true;
           _error = LogText.outOfCorpus;
         });
       case BranchNotActive(:final triage):
         setState(() {
           _isExtracting = false;
-          _pending = text;
           _offerAnyway = true;
+          _offerSaveRaw = true;
           _error = sw
               ? 'Hii inaonekana kama swali la jumla (${triage.type.wire}), si tukio maalum ulilolishuhudia. Ripoti ni za tukio maalum.'
               : 'This reads as a general question (${triage.type.wire}), not a specific incident you witnessed. Reports are for specific incidents.';
@@ -105,8 +108,8 @@ class _LoggerScreenState extends State<LoggerScreen> {
       case BranchReport(draft: BranchDraftUnavailable() || BranchDraftMalformed()):
         setState(() {
           _isExtracting = false;
-          _pending = text;
           _offerSaveRaw = true;
+          _noticeIsError = true;
           _error = sw
               ? 'AI haikuweza kupanga ripoti sasa hivi. Unaweza kuhifadhi maelezo yako kama yalivyo.'
               : "The AI couldn't structure a report right now. You can save your account as written.";
@@ -116,10 +119,9 @@ class _LoggerScreenState extends State<LoggerScreen> {
             id: const Uuid().v4(), createdAt: DateTime.now(), rawInput: text);
         await _store.saveReport(report);
         if (!mounted) return;
-        _controller.clear();
+        _clearIfUnchanged(text);
         setState(() {
           _isExtracting = false;
-          _pending = null;
           _lastReport = report;
           _lastRoute = route;
           _lastFallback = fallbackReason;
@@ -128,17 +130,27 @@ class _LoggerScreenState extends State<LoggerScreen> {
     }
   }
 
+  /// Clears the field only if it still holds what was just saved, so edits made meanwhile are kept.
+  void _clearIfUnchanged(String saved) {
+    if (_controller.text.trim() == saved) _controller.clear();
+  }
+
   /// No model: keep the person's own words, with every structured field "unknown".
   Future<void> _saveRaw() async {
-    final text = _pending;
-    if (text == null) return;
+    final text = _controller.text.trim();
+    if (text.isEmpty || _isSaving) return;
+    setState(() => _isSaving = true);
     final report = IncidentReport.fromJson(const {},
         id: const Uuid().v4(), createdAt: DateTime.now(), rawInput: text);
-    await _store.saveReport(report);
+    try {
+      await _store.saveReport(report);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
     if (!mounted) return;
-    _controller.clear();
+    _clearIfUnchanged(text);
     setState(() {
-      _pending = null;
+      _offerAnyway = false;
       _offerSaveRaw = false;
       _error = null;
       _lastReport = report;
@@ -221,8 +233,9 @@ class _LoggerScreenState extends State<LoggerScreen> {
             ),
         ],
       ),
-      body: Column(
-        children: [
+      // One scroll view, so the notice and its buttons stay reachable with the keyboard open.
+      body: SingleChildScrollView(
+        child: Column(children: [
           // Input section
           Container(
             padding: const EdgeInsets.all(16),
@@ -302,19 +315,27 @@ class _LoggerScreenState extends State<LoggerScreen> {
                     child: Text(_error!,
                         key: const Key('log-notice'),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: _offerAnyway ? AppTheme.onSurface : AppTheme.danger)),
+                          color: _noticeIsError ? AppTheme.danger : AppTheme.onSurface)),
                   ),
                 if (_offerAnyway || _offerSaveRaw)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: OutlinedButton.icon(
-                      key: Key(_offerAnyway ? 'log-anyway' : 'log-save-raw'),
-                      onPressed: _isExtracting ? null : (_offerAnyway ? () => _extract(anyway: true) : _saveRaw),
-                      icon: Icon(_offerAnyway ? Icons.assignment_add : Icons.save_outlined, size: 18),
-                      label: Text(_offerAnyway
-                          ? (lang == 'sw' ? 'Unda ripoti hata hivyo' : 'Create a report anyway')
-                          : (lang == 'sw' ? 'Hifadhi kama ilivyoandikwa' : 'Save as written')),
-                    ),
+                    child: Wrap(spacing: 8, runSpacing: 8, children: [
+                      if (_offerAnyway)
+                        OutlinedButton.icon(
+                          key: const Key('log-anyway'),
+                          onPressed: _isExtracting || _isSaving ? null : () => _extract(anyway: true),
+                          icon: const Icon(Icons.assignment_add, size: 18),
+                          label: Text(lang == 'sw' ? 'Unda ripoti hata hivyo' : 'Create a report anyway'),
+                        ),
+                      if (_offerSaveRaw)
+                        OutlinedButton.icon(
+                          key: const Key('log-save-raw'),
+                          onPressed: _isExtracting || _isSaving ? null : _saveRaw,
+                          icon: const Icon(Icons.save_outlined, size: 18),
+                          label: Text(lang == 'sw' ? 'Hifadhi kama ilivyoandikwa' : 'Save as written'),
+                        ),
+                    ]),
                   ),
               ],
             ),
@@ -325,22 +346,21 @@ class _LoggerScreenState extends State<LoggerScreen> {
             _ReportPreview(report: _lastReport!, lang: lang, route: _lastRoute, fallbackReason: _lastFallback),
 
           // Saved reports list
-          Expanded(
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: _reports.isEmpty
-                ? _buildEmpty(lang)
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _reports.length,
-                    itemBuilder: (_, i) =>
-                        _ReportCard(report: _reports[i], lang: lang,
-                          onDelete: () async {
-                            await _store.deleteReport(_reports[i].id);
-                            await _loadReports();
-                          },
-                        ),
-                  ),
+                ? Padding(padding: const EdgeInsets.only(top: 48), child: _buildEmpty(lang))
+                : Column(children: [
+                    for (final r in _reports)
+                      _ReportCard(report: r, lang: lang,
+                        onDelete: () async {
+                          await _store.deleteReport(r.id);
+                          await _loadReports();
+                        },
+                      ),
+                  ]),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -393,10 +413,14 @@ class _ReportPreview extends StatelessWidget {
             RouteBadge(route: route!, fallbackReason: fallbackReason, lang: lang),
           ],
           const SizedBox(height: 10),
-          _row(context, '👤', lang == 'sw' ? 'Nani' : 'Who', report.who),
-          _row(context, '📍', lang == 'sw' ? 'Wapi' : 'Where', report.where),
-          _row(context, '🕐', lang == 'sw' ? 'Lini' : 'When', report.when),
-          _row(context, '📋', lang == 'sw' ? 'Nini' : 'What', report.what),
+          if (report.isUnstructured)
+            Text(report.rawInput, style: Theme.of(context).textTheme.bodyMedium)
+          else ...[
+            _row(context, '👤', lang == 'sw' ? 'Nani' : 'Who', report.who),
+            _row(context, '📍', lang == 'sw' ? 'Wapi' : 'Where', report.where),
+            _row(context, '🕐', lang == 'sw' ? 'Lini' : 'When', report.when),
+            _row(context, '📋', lang == 'sw' ? 'Nini' : 'What', report.what),
+          ],
           const SizedBox(height: 8),
           Text(
             lang == 'sw'
@@ -456,7 +480,7 @@ class _ReportCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 8),
-            Text(report.summary,
+            Text(report.isUnstructured ? report.rawInput : report.summary,
                 style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 8),
             Container(
@@ -483,8 +507,10 @@ class _ReportCard extends StatelessWidget {
 /// Fixed Log-tab text.
 abstract final class LogText {
   static const outOfCorpus =
-      "This doesn't match anything in Niko Rada's verified library, so it was not processed. "
+      "AI wasn't used because this text didn't match Niko Rada's verified library. "
+      'You can still save your account on this phone. '
       'If someone is in danger, contact a lawyer, medic or trusted organisation now.\n\n'
-      'Hii hailingani na chochote katika maktaba ya Niko Rada, kwa hivyo haikushughulikiwa. '
+      'AI haikutumika kwa sababu maandishi haya hayakulingana na maktaba iliyothibitishwa ya Niko Rada. '
+      'Bado unaweza kuhifadhi maelezo yako kwenye simu hii. '
       'Ikiwa mtu yuko hatarini, wasiliana na wakili, mhudumu wa afya au shirika unaloliamini sasa.';
 }

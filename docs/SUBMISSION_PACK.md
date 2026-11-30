@@ -5,9 +5,12 @@ against https://firebasehybridaihackathon.devpost.com/rules (read 29 Nov).
 
 **Web on-device probe: passed (owner, 30 Nov).** In `web/probe.html` with the laptop offline, desktop Chrome replied
 `tear_gas|medium|yes` with `inferenceSource=on_device`, `mode=only_on_device`. That is one short classification, not a
-full Guide answer; Guide answers are measured separately with `web/eval.html`. The screenshot's network line said
+full Guide answer. The screenshot's network line said
 "online" because of a bug, now fixed (`navigator.onLine` stays true on Linux while Docker's `docker0` is up), so don't
 use that screenshot as proof of being offline.
+
+**Web Guide evaluation (owner, 30 Nov, current prompt).** In one run per English panic button, 5 of 6 Guide replies passed the validator. The five took 21.4–37.1 s (median 24.4 s). "Reach My People" was rejected because `[place]`, copied from the card, was read as a citation, so the verified cards were shown instead. Every run was `on_device` / `only_on_device` with cloud consent off, but **the laptop was online**. This isn't an offline test, a reliability rate or a check of medical accuracy. Film Tear Gas, not
+Reach My People.
 
 Sections: A. decisions for you · B. Devpost text · C. what was built during the window · D. testing instructions ·
 E. before the GitHub release · F. pre-submission checklist.
@@ -51,6 +54,9 @@ a cloud-only app stops working. And crisis questions are among the most private 
 - Emergency quick-call bar (999 / 112) and tap-to-call for the verified organisations on the cited card (Android).
 - Describe an active incident and the Android app drafts a structured who/what/where/when report in the Log tab,
   stored only on the phone.
+- Keep up to 3 trusted contacts on the phone (**My people**): Call opens the dialer, and Text opens the SMS app with an
+  editable draft. Nothing is called or sent automatically, and contacts never reach a model (Android).
+- Open the full verified card behind each cited answer (Android).
 - **Web companion** (desktop Chrome): the same gate, cited answers, consent, route badge and limited mode.
 
 ### How we built it (Firebase AI Logic)
@@ -69,7 +75,7 @@ a cloud-only app stops working. And crisis questions are among the most private 
 - **App Check** protects Firebase AI Logic (debug provider for the judge build and localhost).
 - **One agent, two codebases, kept identical:** the web gate, Guide prompt and validator are ports of the Dart code,
   pinned by shared fixtures generated from the Dart implementation and checked by both test suites (84 gate cases,
-  exact prompts, 30 validator verdicts). 409 Dart tests and 151 web tests pass.
+  exact prompts, 30 validator verdicts). 433 Dart tests and 151 web tests pass.
 
 ### Challenges
 - **We could not get a phone with Gemini Nano.** A Galaxy A16, S22 Ultra and S24 Ultra all report the on-device model
@@ -77,7 +83,9 @@ a cloud-only app stops working. And crisis questions are among the most private 
   Firebase SDK, but we could not run it on Nano hardware.
 - **So we built the web companion.** On a 16 GB Ubuntu laptop that was offline, Chrome's built-in model answered our
   test prompt (a short tear-gas triage) through Firebase AI Logic, and the SDK reported `inferenceSource = on_device`.
-  We showed on-device inference on desktop Chrome, not on a phone.
+  We showed on-device inference on desktop Chrome, not on a phone. In a separate check with the laptop online and
+  cloud AI off, 5 of 6 on-device Guide replies passed our checks (one run per button, 21–37 s each). The sixth was
+  rejected, so the verified cards were shown instead. That is too few runs to be a reliability rate.
 - **"Online" can be wrong.** On Linux, `navigator.onLine` stays true while a Docker network is up, even with Wi-Fi off.
   The web companion now confirms its connection with a small request and checks again on every question.
 - **The "neither path" case is real.** On the A16, offline requests failed in 50–95 ms with a generic error. A
@@ -107,8 +115,8 @@ Check, Gemini, Chrome Prompt API, JavaScript.
 
 ## C. What was built during the submission window
 
-Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 61 commits
-(excluding merges), `git diff --stat c745a39..HEAD`: 118 files changed. The app has no public usage.
+Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 67 commits
+(excluding merges), `git diff --stat c745a39..HEAD`: 124 files changed. The app has no public usage.
 
 **Before the window:** a Flutter app that ran Gemma 4 E2B through `flutter_gemma` (a ~2.6 GB model download), with
 Retrieve + Guide only; on-device generation had never been verified on a phone. The 41-card corpus and source log
@@ -127,7 +135,9 @@ existed.
    bundled (no network at launch).
 6. **Web companion** (30 Nov): plain-JS app on the Firebase AI Logic JS SDK with the same gate, Guide, consent, route
    badge and limited mode; on-device model download button; parity fixtures shared with the Dart tests.
-7. **Docs:** sourced statistics, research notes, test matrix, build-from-source steps.
+7. **Android final round** (30 Nov): My people; Log accounts the AI didn't use can be saved as written, and edits are
+   kept; full verified cards on guided answers; Back through tabs; Android backup and device transfer turned off.
+8. **Docs:** sourced statistics, research notes, test matrix, build-from-source steps.
 
 **Kept from before:** the corpus and its source log, the retrieval approach, the app shell.
 
@@ -153,16 +163,18 @@ The demo video shows the on-device route in desktop Chrome, not on a phone.
 ## E. Before you publish the GitHub release
 
 Ready:
-- [x] Signed APK checked with `apksigner` and `aapt`: `CN=Niko Rada`, SHA-1
-      `aba6a3639158e990c356437aa8f12b375a25ae14`, debuggable, 19.7 MB. Nothing in `lib`, `android`, `assets` or the
-      pubspec files has changed since `9845a74`, so it matches the submitted source.
-- [x] Renamed copy: `build/release/niko-rada-judge.apk` (gitignored; `flutter clean` deletes it). SHA-256
-      `a11380942965b6cc9ecbe5d89178144175ee4f92e6c484c6ef6e20497f76d274`.
+- [ ] **REBUILD NEEDED.** The app code changed after the 07:56 APK was built. That APK (SHA-256 `a1138094…d274`) and
+      its copy `build/release/niko-rada-judge.apk` are **out of date: don't publish them**. The earlier claim that the
+      app source hadn't changed since `9845a74` no longer holds.
+- [ ] After the owner rebuilds: check the signer again (the old APK had `CN=Niko Rada`, SHA-1
+      `aba6a3639158e990c356437aa8f12b375a25ae14`), check it's debuggable, note the size, replace
+      `build/release/niko-rada-judge.apk`, and put the new SHA-256 here and in `docs/RELEASE_NOTES.md`.
 - [x] Release notes with the debug-token warning: `docs/RELEASE_NOTES.md`.
 
 Owner, before saying "publish":
 - [ ] The A16 passes from a clean install, including at least matrix rows 1 (airplane), 3 (no consent), 4 (consent →
-      cloud) and 9 (refusal). If row 4 gives a 403, add the new SHA-1 to the API key (`docs/RELEASE_PREP.md` section C).
+      cloud), 9 (refusal) and 16–20 (new features). It's not confirmed whether the API key is restricted. If row 4
+      gives a 403, check that first and, if it is, add the new SHA-1 to the API key (`docs/RELEASE_PREP.md` section C).
 - [ ] Console checks (`docs/RELEASE_PREP.md` section D): billing disabled, lower per-user rate limit. The release notes
       don't claim either one.
 

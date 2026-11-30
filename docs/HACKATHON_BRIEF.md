@@ -40,7 +40,8 @@ One submission can win **one Grand Prize-tier prize and up to one "Best of" priz
   let quota/billing lapse before then.
 - **No production API keys, live project secrets or PII** in the repo, the submission form, or the testing
   instructions. Judges set up their own Firebase project from `google-services.json.example` (see `docs/README_PLAN.md`);
-  the APK's own Firebase config is restricted to our package name and signing certificate.
+  whether the APK's Firebase API key is restricted to our package name and signing certificate is **not confirmed**
+  (`docs/RELEASE_PREP.md` section C).
 - **Financial or Preferential Support** (Rules, read 29 Nov): a project must not be developed or derived from a project
   developed with financial or preferential support (funding, investment, contract, commercial license) from Google or
   Devpost. **Does not apply:** the owner confirmed no funding or support from Google, Devpost or the Kaggle sprint

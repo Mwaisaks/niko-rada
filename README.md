@@ -97,6 +97,16 @@ picking steps from a card, structuring a report), and Kiswahili users see the **
 than Kiswahili generated on the phone; free-form Kiswahili/Sheng answers go to the cloud, with consent. We saw why this matters during testing: asked an ungrounded question in Sheng,
 the cloud model replied in Kiswahili and called tear gas "machozi ya pilipili" ("pepper tears"), which is wrong.
 
+## On the phone (no model call)
+
+- **My people:** up to 3 trusted contacts the user types in. Call opens the dialer and Text opens the SMS app with an
+  editable draft; nothing is called or sent automatically. They are never sent to a model, logged or put in reports.
+- **Log:** text the AI didn't use (refused or not an active incident) can be saved as written. Edits are kept.
+- **Read the full verified card** under each cited source on a guided answer.
+- **Back** returns to the previous tab, then exits.
+- **Backup is off**, and all app data is excluded from cloud backup and device transfer. The app doesn't add its own
+  encryption to stored data, and anyone who can open the app can see it.
+
 ## Safety design
 
 - **Gate before the model.** Questions that don't match the corpus are refused before any model sees them, and the
@@ -107,7 +117,7 @@ the cloud model replied in Kiswahili and called tear gas "machozi ya pilipili" (
   dialer, it never places calls itself.
 - **Branch reports** (Log tab) reject any phone number or link that isn't in the user's own account of events, and are
   stored on the phone only.
-- **Tests:** 409 Dart tests (`flutter test`) and 151 web tests (`node --test 'web/test/*.test.mjs'`) passing, including routing (supported / unsupported / offline / cloud error / consent
+- **Tests:** 433 Dart tests (`flutter test`) and 151 web tests (`node --test 'web/test/*.test.mjs'`) passing, including routing (supported / unsupported / offline / cloud error / consent
   denied), the retrieval gate (in-corpus and off-topic in EN/SW/Sheng) and a 37-case prompt-injection suite.
   Coverage map: [`docs/TEST_MATRIX.md`](docs/TEST_MATRIX.md).
 
@@ -174,6 +184,8 @@ window (23–30 Nov 2026; `git log c745a39..HEAD`, `git diff --stat c745a39..HEA
 - **Safety:** stricter out-of-corpus gate, Guide/Branch output checks, prompt-injection test suite.
 - **Design:** answer screen with an emergency quick-call bar (999 / 112), tap-to-call verified contacts, numbered cited
   steps; font bundled so nothing is fetched at launch.
+- **Android final round** (30 Nov): My people, Save as written, full verified cards on guided answers, Back through
+  tabs, backup and device transfer turned off.
 - **Web companion** (30 Nov): the same gate, Guide, consent, route badge and limited mode in desktop Chrome through the
   Firebase AI Logic JS SDK, with parity tests against the Dart code.
 - **Kept from before:** the 41-card bilingual corpus and its source log, the retrieval approach, the app shell.
@@ -186,6 +198,7 @@ window (23–30 Nov 2026; `git log c745a39..HEAD`, `git diff --stat c745a39..HEA
 - **On-device inference was shown in desktop Chrome only.** On a 16 GB Ubuntu laptop that was offline, Chrome's built-in
   model answered a short test prompt through Firebase AI Logic (`inferenceSource = on_device`). That shows nothing about
   Gemini Nano on a phone.
+- **Web Guide answers on-device were tried only once per button, while online.** 5 of 6 Guide replies passed the validator. The five took 21.4–37.1 s (median 24.4 s). "Reach My People" was rejected because `[place]`, copied from the card, was read as a citation, so the verified cards were shown instead. Every run was `on_device` / `only_on_device` with cloud consent off, but **the laptop was online**. This isn't an offline test, a reliability rate or a check of medical accuracy.
 - **A budget phone without Nano, during a total shutdown, gets no model at all.** We measured this on the Galaxy A16:
   offline requests fail in 50–95 ms. Niko Rada then switches to limited mode (verified cards and contacts, no AI).
 - On-device output quality in Kiswahili and Sheng is unknown (Google validates English and Korean only).

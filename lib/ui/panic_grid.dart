@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../providers/app_state.dart';
+import 'people_screen.dart';
 import 'response_screen.dart';
 import 'route_status.dart';
 
@@ -24,7 +25,7 @@ class PanicGrid extends StatelessWidget {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -44,7 +45,18 @@ class PanicGrid extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: AppTheme.onSurfaceDim),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: const Key('my-people'),
+                        onPressed: () => Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => const PeopleScreen())),
+                        icon: const Icon(Icons.people_alt_rounded, size: 18),
+                        label: Text(PeopleText(lang).entry),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Text(
                       lang == 'sw' ? 'Chagua hali yako:' : lang == 'sheng' ? 'Chagua situation:' : 'What\'s happening:',
                       style: Theme.of(context).textTheme.titleMedium,

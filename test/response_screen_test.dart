@@ -50,6 +50,24 @@ void main() {
     expect(fake.calls, hasLength(1));
   });
 
+  testWidgets('each cited card has its full verified text, collapsed, unchanged and with no extra model call',
+      (tester) async {
+    final fake = FakeInferenceService.always('1. Move upwind, away from the gas. [teargas-001]');
+    await pumpScreen(tester, fake);
+
+    final card = RagService().retrieveTopK(tearGas, k: 2).firstWhere((c) => c.id == 'teargas-001');
+    final toggle = find.byKey(const Key('full-card-teargas-001'));
+    final fullText = find.byWidgetPredicate((w) => w is SelectableText && w.data == card.content('en'));
+    expect(find.text('Read the full verified card'), findsOneWidget); // only the cited card, not the other retrieved one
+    expect(fullText, findsNothing);
+
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(fullText, findsOneWidget);
+    expect(fake.calls, hasLength(1));
+  });
+
   testWidgets('cloud answer shows the cloud badge and the fallback reason', (tester) async {
     final fake = FakeInferenceService.always('1. Rinse your eyes with clean water. [teargas-001]',
         route: InferenceRoute.inCloud, fallbackReason: 'On-device model not ready on this phone (UNAVAILABLE).');
