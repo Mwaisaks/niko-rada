@@ -1,5 +1,7 @@
 # Devpost submission draft + demo video script (29 Nov 2026)
 
+> **Superseded on 30 Nov by [`SUBMISSION_PACK.md`](SUBMISSION_PACK.md)** (Devpost text with the web companion, window summary, testing instructions, checklist). This file is kept for history; its video script is replaced by the video plan in the pack.
+
 Owner: paste the Devpost sections into the form; edit freely. Anything in [brackets] needs your input.
 Platform to select on Devpost: **Android**.
 
