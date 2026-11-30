@@ -1,9 +1,9 @@
 # Release prep: signed judge APK, release notes, Firebase/Cloud console checks (29 Nov 2026)
 
-Keystore (owner's): **`/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`**, alias **`niko-rada-release`**. Every command below uses these.
+Keystore (owner's): **`/home/<your-username>/keystores/niko-rada/niko-rada-release.jks`**, alias **`niko-rada-release`**. Every command below uses these.
 
 ## Checklist
-- [x] 1. Create the keystore: `/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release` (section A; done by the owner).
+- [x] 1. Create the keystore: `/home/<your-username>/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release` (section A; done by the owner).
 - [ ] 2. Back up the keystore **file** and its **password separately** (e.g. file on an encrypted USB / cloud drive,
       password in a password manager). Never in the repo, never together.
 - [ ] 3. Add the `android/local.properties` lines (section B).
@@ -22,13 +22,13 @@ No secret values go in this file, the repo, the release notes or the Devpost for
 
 ## A. Keystore (owner; already created)
 
-`/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release`. Outside the repo. Back up the file and its password separately (losing it means a new SHA-1
+`/home/<your-username>/keystores/niko-rada/niko-rada-release.jks`, alias `niko-rada-release`. Outside the repo. Back up the file and its password separately (losing it means a new SHA-1
 and re-registering).
 
 Check the alias and print the SHA-1 (asks for the password; prints no secret):
 
 ```bash
-keytool -list -v -keystore /home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks -alias niko-rada-release | grep -E "Alias name|SHA1"
+keytool -list -v -keystore /home/<your-username>/keystores/niko-rada/niko-rada-release.jks -alias niko-rada-release | grep -E "Alias name|SHA1"
 ```
 
 ## B. Build the signed judge APK
@@ -36,7 +36,7 @@ keytool -list -v -keystore /home/mwaisaka-mercie/keystores/niko-rada/niko-rada-r
 ### `android/local.properties` (gitignored; add these lines, keep the existing `sdk.dir` / `flutter.sdk` lines)
 
 ```properties
-nikoRada.keystorePath=/home/mwaisaka-mercie/keystores/niko-rada/niko-rada-release.jks
+nikoRada.keystorePath=/home/<your-username>/keystores/niko-rada/niko-rada-release.jks
 nikoRada.keyAlias=niko-rada-release
 nikoRada.judgeBuild=true
 nikoRada.appCheckDebugToken=<the App Check debug token registered in the Firebase console>
