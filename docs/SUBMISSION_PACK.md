@@ -36,9 +36,10 @@ On 25 June 2024, Kenya's "connectivity dropped nationwide by nearly 40% across a
 measurements from IODA and Cloudflare" ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/)).
 Enforced disappearances "increased by 450% from 10 cases in 2023 to 55 in 2024"
 ([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf)).
-For the August 2027 general elections, the Kofi Annan Foundation's Electoral Vulnerability Index gives Kenya a
-"predicted probability of any electoral violence" of 84.1%
-([EVI 2026–2027, Kenya](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)).
+For the August 2027 general elections, the Kofi Annan Foundation's Electoral Vulnerability Index puts Kenya's
+predicted probability of electoral violence above 80%: 84.1% in its
+[Kenya country analysis](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)
+and 81.6% in its [all-countries table](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/2026-2027-Electoral-Vulnerability-Index_all-countries.pdf) (both June 2026).
 In 2007–08, the Waki Commission's report documented 1,133 deaths from post-election violence
 ([ICTJ summary](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
 
@@ -115,7 +116,7 @@ Check, Gemini, Chrome Prompt API, JavaScript.
 
 ## C. What was built during the submission window
 
-Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 68 commits
+Existing public repo; pre-window baseline commit **`c745a39`** (12 Aug 2026). Window work: 23–30 Nov 2026, 69 commits
 (excluding merges), `git diff --stat c745a39..HEAD`: 124 files changed. The app has no public usage.
 
 **Before the window:** a Flutter app that ran Gemma 4 E2B through `flutter_gemma` (a ~2.6 GB model download), with
@@ -144,7 +145,7 @@ existed.
 ## D. Testing instructions for judges (paste into the Devpost testing field)
 
 **Android (primary)**
-1. Download `niko-rada-judge.apk` from the GitHub release: `<RELEASE URL — fill in after section E>` and install it on
+1. Download `niko-rada-judge.apk` from the GitHub release: https://github.com/Mwaisaks/niko-rada/releases/tag/v1.0.0-buildhybridai and install it on
    an Android 8.0+ phone (allow installs from your browser).
 2. Phones with Gemini Nano (the hackathon FAQ lists e.g. Pixel 10 and 11, Galaxy S26+) should be able to answer
    on-device; we had no such phone, so that path is untested. On other phones, tap the
@@ -166,20 +167,20 @@ Ready:
 - [x] APK rebuilt 30 Nov, 18:20, after the last app change: `build/release/niko-rada-judge.apk`, 19,853,955 bytes, SHA-256
       `1aff9b69bfc023b3a5416a87a34c27b841305067034f6c3b8be6afa1e0cd0303`.
 - [x] Checked on that file: signer `CN=Niko Rada`, SHA-1 `aba6a3639158e990c356437aa8f12b375a25ae14`; debuggable; backup
-      off; App Check debug token included. No phone test recorded yet.
+      off; App Check debug token included.
 - [x] Release notes with the debug-token warning: `docs/RELEASE_NOTES.md`.
 
 Owner, before saying "publish":
-- [ ] The A16 passes from a clean install, including at least matrix rows 1 (airplane), 3 (no consent), 4 (consent →
-      cloud), 9 (refusal) and 16–20 (new features). It's not confirmed whether the API key is restricted. If row 4
-      gives a 403, check that first and, if it is, add the new SHA-1 to the API key (`docs/RELEASE_PREP.md` section C).
+- [x] The signed APK passed on the A16 (owner, 30 Nov): matrix rows 1 (airplane), 3 (no consent), 4 (consent → cloud),
+      9 (refusal) and 16–20 (new features). The owner also approved the Kiswahili. Row 4 passing means the API key
+      accepts this APK.
 - [ ] Console checks (`docs/RELEASE_PREP.md` section D): billing disabled, lower per-user rate limit. The release notes
       don't claim either one.
 
 Then:
 1. Finish all changes and push `main`. Create the tag `v1.0.0-buildhybridai` on that commit.
 2. On "publish": check the SHA-256, push the tag, create the release with `docs/RELEASE_NOTES.md` and attach the APK.
-3. Download the APK from the release on a phone, check it installs, and paste the release URL into section D.
+3. Download the APK from the release on a phone, and check it installs. Section D already has the release URL.
 
 ## F. Pre-submission checklist (against the official rules)
 

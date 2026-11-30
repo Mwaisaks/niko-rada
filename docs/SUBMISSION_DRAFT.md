@@ -15,8 +15,9 @@ Gemini in the cloud through Firebase AI Logic hybrid inference.
 On 25 June 2024, Kenya's "connectivity dropped nationwide by nearly 40% across at least 20 networks according to
 measurements from IODA and Cloudflare" ([Access Now](https://www.accessnow.org/press-release/kenya-protests-internet-shutdown/)). Enforced disappearances "increased by 450% from 10 cases in
 2023 to 55 in 2024" ([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf)). For the August 2027 general elections, the Kofi Annan
-Foundation's Electoral Vulnerability Index gives Kenya a "predicted probability of any electoral violence" of 84.1%
-([EVI 2026–2027, Kenya](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)). In 2007–08, the Waki Commission's report documented 1,133 deaths from post-election
+Foundation's Electoral Vulnerability Index puts Kenya's predicted probability of electoral violence above 80%: 84.1% in
+its [Kenya country analysis](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)
+and 81.6% in its [all-countries table](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/2026-2027-Electoral-Vulnerability-Index_all-countries.pdf) (both June 2026). In 2007–08, the Waki Commission's report documented 1,133 deaths from post-election
 violence ([ICTJ summary](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
 
 The moment someone needs clear guidance (tear gas, a friend bleeding, an arrest, a phone being searched) is the moment
@@ -85,6 +86,8 @@ review of Sheng, testing on a Nano phone, optional sync of reports to legal-aid 
 The APK keeps working until at least 16 Dec 2026. No keys or accounts needed.
 
 ---
+
+Earlier draft. The final video may differ.
 
 ## Demo video script (≤ 3:00, English, filmed on the real phone)
 

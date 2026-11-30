@@ -9,9 +9,9 @@ Keystore (owner's): **`/home/<your-username>/keystores/niko-rada/niko-rada-relea
 - [x] 3. Add the `android/local.properties` lines (section B).
 - [x] 4. Build with the password from the hidden prompt (section B). Rebuilt 30 Nov, 18:20, after the last app change.
 - [x] 5. `apksigner` check on the 18:20 APK: signer is your keystore (not "Android Debug"), app is debuggable (section B).
-- [ ] 6. Check whether the Firebase API key is restricted (**not confirmed**). If it is, register the new SHA-1 (section C).
-- [ ] 7. Install on the A16 from a clean state (section C, last step).
-- [ ] 8. Run rows 1–12 and 16–20 of `docs/TEST_MATRIX.md`.
+- [x] 6. The API key accepts the signed APK: the cloud answer (row 4) worked on the A16. Section C wasn't needed.
+- [x] 7. Install on the A16 from a clean state (section C, last step).
+- [x] 8. A16: rows 1, 3, 4, 9 and 16–20 of `docs/TEST_MATRIX.md` passed on the signed APK (owner, 30 Nov).
 - [ ] 9. Console checks (section D), then the owner confirms → publish the GitHub release (section E).
 
 Nothing is published before step 9. No APK is ever committed.
@@ -73,7 +73,7 @@ ls -la --block-size=M "$APK"
 ```
 
 Expected: the certificate DN is the one you entered in `keytool` (not `CN=Android Debug`), `application-debuggable`
-is listed (needed for the App Check debug provider), package `com.nikorada.niko_rada`, size around 19 MB.
+is listed (needed for the App Check debug provider), package `com.nikorada.niko_rada`, size 19,853,955 bytes (about 20 MB).
 
 ## C. If the Firebase API key is restricted to Android apps
 
@@ -88,7 +88,7 @@ The new keystore has a **new SHA-1**. If the "Android key (auto created by Fireb
 If the key is not restricted, skip this. Source: `docs/RESEARCH_JUDGE_BUILD.md` (c).
 
 Then install on the A16 from a clean state (`adb uninstall com.nikorada.niko_rada; adb install "$APK"`) and run
-rows 1–12 of `docs/TEST_MATRIX.md`.
+the A16 rows of `docs/TEST_MATRIX.md`. Done on 30 Nov for the rows in step 8.
 
 ## D. Console checks before publishing
 

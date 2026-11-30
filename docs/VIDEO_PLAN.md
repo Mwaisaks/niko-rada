@@ -1,5 +1,7 @@
 # Demo video plan (target 2:45, hard limit 3:00, English)
 
+Earlier draft. The final video may differ.
+
 Public on YouTube, no music, no third-party logos. Text in quotes is the narration (about 270 words).
 
 ## Set up before recording
@@ -14,7 +16,7 @@ Public on YouTube, no music, no third-party logos. Text in quotes is the narrati
    it into a separate window you don't record. Say "the page is offline", not "Wi-Fi is off".
 4. Press F11 and record only the page.
 
-**Galaxy A16 (Android):** the **rebuilt** signed APK, clean install, English, consent not given. Do Not Disturb on, notifications
+**Galaxy A16 (Android):** the signed APK, clean install, English, consent not given. Do Not Disturb on, notifications
 cleared, battery charged. Film one full rehearsal of each shot first.
 
 ## Shots

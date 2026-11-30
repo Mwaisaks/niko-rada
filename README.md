@@ -24,15 +24,17 @@ Built for **#BuildHybridAI 2026** (Android + Web). License: [Apache-2.0](LICENSE
 - **People are taken.** Enforced disappearances "increased by 450% from 10 cases in 2023 to 55 in 2024"
   ([Missing Voices Annual Report 2024](https://ke.boell.org/sites/default/files/2025-05/missing-voices-2024-annual-report-2024_compressed-3.pdf), Table 1).
 - **The next test is scheduled.** For Kenya's August 2027 general elections, the Kofi Annan Foundation's Electoral
-  Vulnerability Index gives a "predicted probability of any electoral violence" of 84.1%
-  ([EVI 2026–2027, Kenya country analysis](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf), June 2026).
-- **Information changes the toll.** The Waki Commission's report "documents … 1,133 deaths as a result of the
+  Vulnerability Index puts the predicted probability of electoral violence above 80%: 84.1% in its
+  [Kenya country analysis](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/Kenya-Country-Analysis-Electoral-Vulnerability-Index-2026-2027.pdf)
+  and 81.6% in its [all-countries table](https://www.kofiannanfoundation.org/wp-content/uploads/2026/06/2026-2027-Electoral-Vulnerability-Index_all-countries.pdf)
+  (both June 2026).
+- **The stakes are high.** The Waki Commission's report "documents … 1,133 deaths as a result of the
   post-election violence" of 2007–08 ([ICTJ, 2009](https://www.ictj.org/sites/default/files/ICTJ-Kenya-Truth-Accountability-2009-English.pdf)).
 
 The moments when someone most needs clear safety guidance are the moments a cloud-only app stops working. Niko Rada is
 designed to assume the network is down:
 
-- **On-device first.** Crisis questions are private. By default nothing leaves the phone.
+- **On-device first.** Crisis questions are private. By default, your questions aren't sent to cloud AI.
 - **Cloud only with consent.** On phones without Gemini Nano, the user can opt in to cloud Gemini. Consent is off by
   default, explained in plain language, and revocable in Settings.
 - **Grounded, never improvised.** Answers come from vetted cards (ICRC, EFF Surveillance Self-Defense, Kenya Red
@@ -176,7 +178,7 @@ window (23–30 Nov 2026; `git log c745a39..HEAD`, `git diff --stat c745a39..HEA
 
 - **Replaced the AI layer** with Firebase AI Logic hybrid inference: Kotlin plugin over `firebase-ai` +
   `firebase-ai-ondevice`, MethodChannel, Dart `InferenceService`. Removed `flutter_gemma` and all Gemma code. The app no longer
-  downloads a ~2.6 GB model; the on-device model is managed by the system (AICore), and the release APK is 19 MB.
+  downloads a ~2.6 GB model; the on-device model is managed by the system (AICore), and the release APK is about 20 MB.
 - **New agent steps:** Triage and Branch (previously only in a notebook), Guide rewritten as a single-turn call with
   strict validation.
 - **Hybrid UX:** cloud consent sheet (default off, revocable), route strip and per-answer route badge with fallback
